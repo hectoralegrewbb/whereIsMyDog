@@ -1,0 +1,53 @@
+const speed = 22;
+const patrolRadius = 56;
+
+// Enemigo que camina de un lado a otro: da la vuelta en paredes, bordes y al llegar al limite de su zona.
+export class Patroller extends Phaser.Physics.Arcade.Sprite {
+  constructor(scene, x, y, groundLayer) {
+    super(scene, x, y, 'tiles', 280);
+    scene.add.existing(this);
+    scene.physics.add.existing(this);
+
+    this.groundLayer = groundLayer;
+    this.originX = x;
+    this.direction = -1;
+    this.isSquashed = false;
+
+    this.body.setSize(12, 12);
+    this.body.setOffset(2, 4);
+    this.setDepth(3);
+    this.anims.play('enemyWalk');
+  }
+
+  update() {
+    if (this.isSquashed) return;
+
+    if (this.body.blocked.down && this.shouldTurn()) this.direction *= -1;
+    this.setVelocityX(this.direction * speed);
+    this.setFlipX(this.direction > 0);
+  }
+
+  shouldTurn() {
+    const lookAhead = this.direction * (this.body.halfWidth + 2);
+    const groundAhead = this.groundLayer.getTileAtWorldXY(this.x + lookAhead, this.body.bottom + 2);
+    const hitWall =
+      (this.direction < 0 && this.body.blocked.left) || (this.direction > 0 && this.body.blocked.right);
+    const offset = this.x - this.originX;
+    const tooFar = Math.abs(offset) > patrolRadius && Math.sign(offset) === this.direction;
+    return !groundAhead || hitWall || tooFar;
+  }
+
+  squash() {
+    this.isSquashed = true;
+    this.body.enable = false;
+    this.anims.stop();
+    this.scene.tweens.add({
+      targets: this,
+      scaleY: 0.15,
+      y: this.y + 6,
+      alpha: 0,
+      duration: 260,
+      onComplete: () => this.destroy(),
+    });
+  }
+}
