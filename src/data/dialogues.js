@@ -29,6 +29,35 @@ export const levelIntros = {
     v('Afuera esperaba la ciudad: acogedora, vibrante y con más pinchos por metro cuadrado que cualquier otra.'),
     v('Un consejo gratis: los pinchos pinchan. La ciudad no te lo va a avisar.'),
   ],
+  obra: [
+    v('La obra. Un lugar donde todo está a medio hacer, incluidos los obreros.'),
+    v('Ojo con lo que cuelga arriba. Y con lo que está abajo. Y con lo del medio. Básicamente, ojo.'),
+  ],
+  cloacas: [
+    v('Las cloacas. Olor a historia, a humedad y a decisiones que alguien tomó mal.'),
+    v('Acá abajo los problemas se resuelven empujando. No es una metáfora. Bueno, un poco sí.'),
+  ],
+  fortaleza: [
+    v('La fortaleza del Rey del Mundo. Torres, cañones y un buzón de sugerencias sin abrir.'),
+    v('Se escucha un ladrido a lo lejos. Está contento. Eso es lo que más preocupa.'),
+  ],
+};
+
+// Se abre al usar la salida de cada nivel
+export const levelOutros = {
+  barrio: [
+    v('Nacho subió por la escalera de incendios. Cada escalón crujía. Dos de ellos, además, insultaban.'),
+    n('Por acá se fueron, seguro.'),
+  ],
+  obra: [
+    v('Nacho abrió la puerta de servicio y bajó. Todo olía raro. Y todo era raro.'),
+    n('Chorizo, aguantá. Ya voy.'),
+  ],
+  cloacas: [
+    v('La cerradura cedió con un suspiro de resignación. Del otro lado se veían torres, banderas y mucho cartón.'),
+    n('Eso tiene pinta de fortaleza.'),
+    v('Y de mala decoración. Pasá.'),
+  ],
 };
 
 export const npcDialogues = {
@@ -54,56 +83,81 @@ export const npcDialogues = {
     n('Todo sea por Chorizo.'),
   ],
 
+  // --- El barrio ---
   hongo: [
     n('Buenas. ¿Vio un chorizo suelto?'),
-    { who: 'Don Hongo', text: 'Uno no. Pero tengo un hongo que me pica hace años. ¿Te sirve?' },
+    { who: 'Don Hongo', text: 'Chorizo no. Pero tengo hongos de todos los tamaños. Frescos, duros y medio babosos.' },
     n('No, mi perro. Se llama Chorizo.'),
-    { who: 'Don Hongo', text: 'Ah, bueno, me quedo más tranquilo. Seguro se escapó, pibe. Los perros se aburren de uno.' },
-    n('Chorizo no se escaparía. Me quiere.'),
-    { who: 'Don Hongo', text: 'Eso decía mi señora. Seguí para la derecha. Y cuidado con los pinchos: pinchan, ese es el chiste.' },
+    { who: 'Don Hongo', text: 'Ah, el perro. Pasó anoche con un grupo de tipos con pasamontañas. Iba contento, el muy ingenuo.' },
+    { who: 'Don Hongo', text: 'No te lo vendo, pero te lo regalo: el cartel de más adelante sabe más de lo que dice.' },
   ],
   cartel: [
     { who: 'Cartel', text: 'PROHIBIDO PISAR EL CÉSPED. Y otras cosas. Preguntale a tu mamá.' },
-    { who: 'Cartel', text: 'Soy un cartel. No tengo rumbo en la vida, pero para vos tengo uno: >> derecha.' },
+    { who: 'Cartel', text: 'Estoy en el cruce porque a los carteles nos ponen donde la gente se pierde. Soy muy necesario y muy ignorado.' },
     { who: 'Cartel', text: 'Dato: anoche pasó una fila de tipos con pasamontañas cantando en voz baja. Me hicieron pis. No sé si fueron ellos o un perro.' },
     n('Es un perro de opiniones fuertes.'),
     v('Nacho anotó lo del pasamontañas. Después lo olvidó. Típico.'),
   ],
   calavera: [
     { who: 'Gladys', text: 'Hola, bombón. Me muero por conocerte. Bueno, ya me morí, pero igual.' },
+    { who: 'Gladys', text: 'Estoy esperando el 60. Hace cuarenta años. Pasó una vez, pero iba lleno.' },
     n('Busco a mi perro.'),
     { who: 'Gladys', text: 'Yo busco algo duro hace décadas y solo me quedaron los huesos.' },
-    { who: 'Gladys', text: 'Un grupo de tipos raros pasó marchando. Uno llevaba algo que ladraba, tapado con una manta.' },
-    { who: 'Gladys', text: 'Si me lo traés de vuelta te invito a cenar. Sale carísimo, no tengo estómago.' },
+    { who: 'Gladys', text: 'Desde la parada vi un grupo de tipos raros marchando. Uno llevaba algo que ladraba, tapado con una manta.' },
   ],
   arbol: [
     { who: 'Eduardo', text: 'Tengo muchas ramas y ningún pájaro se quiere quedar a dormir.' },
     { who: 'Eduardo', text: 'Tu perro me regó sin permiso. Dijo que era un homenaje a la naturaleza.' },
     n('Perdón por Chorizo. Es muy espontáneo.'),
-    { who: 'Eduardo', text: 'Ahora estoy en un momento húmedo de mi vida. Lo vi cruzando para allá. Lo llevaban en una silla, con una corona de cartón.' },
+    { who: 'Eduardo', text: 'Desde acá arriba veo todo el barrio. Lo cruzaron en una silla, con una corona de cartón. Y se fueron por la obra.' },
     n('¿Una corona?'),
-    { who: 'Eduardo', text: 'Capaz lo soñé. Hace años que no duermo.' },
-  ],
-  bicho: [
-    { who: 'Roberto', text: 'Soy un bichito de luz. Bueno, de rosca. Bueno, de oficina.' },
-    { who: 'Roberto', text: 'En la tubería de abajo hay un grupo de reclutas ensayando una reverencia. Dicen "Su Majestad" con acento raro.' },
-    n('¿Y qué tiene que ver con mi perro?'),
-    { who: 'Roberto', text: 'No sé. A mí no me cuentan nada, soy un bichito. Con la tubería no se jode.' },
-  ],
-  fantasma: [
-    { who: 'Raúl', text: 'Buuu. Perdón, hace años que no asusto a nadie. Ahora solo atravieso cosas.' },
-    { who: 'Raúl', text: 'Atravieso paredes, pero a los problemas no. Esos me atraviesan a mí.' },
-    { who: 'Raúl', text: 'Chorizo, ¿no? Qué nombre para un perro. Cada vez que lo dicen en voz alta alguien baja la mirada.' },
-    n('Ya lo sé.'),
-    { who: 'Raúl', text: 'Escuché un himno desde la fortaleza del final. Bueno, un cumpleaños. Bueno, un golpe de estado. Es difícil distinguirlos.' },
-    { who: 'Raúl', text: 'Y ahora que lo pienso, todo está bastante duro por allá. Digo, vigilado.' },
+    { who: 'Eduardo', text: 'Capaz lo soñé. Hace años que no duermo. Pero la escalera de incendios de allá te lleva a la obra, eso sí es real.' },
   ],
   hamburguesa: [
     { who: 'Doña Doble', text: 'Soy una doble con queso. Doble. Con queso. Ya sé, no hace falta que me mires así.' },
-    { who: 'Doña Doble', text: 'Una patrulla vino a decomisar todas las hamburguesas. Dicen que el Rey no tolera las hamburguesas.' },
+    { who: 'Doña Doble', text: 'Atiendo al pie de la escalera de incendios porque ahí pasa todo el mundo. Y los que no pasan, se caen.' },
+    { who: 'Doña Doble', text: 'Una patrulla vino a decomisar las hamburguesas. Dicen que el Rey no tolera las hamburguesas.' },
     n('¿Qué rey?'),
-    { who: 'Doña Doble', text: 'No sé. Dicen que vive en una casa. Muy ceremonioso, el muchacho.' },
-    { who: 'Doña Doble', text: 'Tené cuidado ahí adelante. Tiene mucho apetito y poca vergüenza. Como yo en mis tiempos.' },
+    { who: 'Doña Doble', text: 'No sé. Dicen que vive en una casa. Muy ceremonioso, el muchacho. Seguí por arriba, nene.' },
+  ],
+
+  // --- La obra ---
+  capataz: [
+    { who: 'Marta', text: 'Casco puesto, chaleco puesto, ganas de vivir: ninguna. Soy la capataz.' },
+    { who: 'Marta', text: 'Atiendo en la entrada de la obra porque nadie entra sin firmarme el libro. Ni el perro, y eso que lo intentó.' },
+    n('¿Vio a un perro?'),
+    { who: 'Marta', text: 'Pasó con una comitiva. Cargaban una silla y gritaban "paso al Rey". Tuvieron que subir por el montacargas, el de atrás.' },
+    { who: 'Marta', text: 'Ojo con las cargas del cielo. Se caen solas. Cosas de la gravedad, que también tiene sus días.' },
+  ],
+  fantasma: [
+    { who: 'Raúl', text: 'Buuu. Perdón, hace años que no asusto a nadie. Ahora solo atravieso cosas.' },
+    { who: 'Raúl', text: 'Me morí en esta obra. Aparezco arriba de todo porque ahí no llega ni el sindicato.' },
+    { who: 'Raúl', text: 'Chorizo, ¿no? Qué nombre para un perro. Cada vez que lo dicen en voz alta alguien baja la mirada.' },
+    n('Ya lo sé.'),
+    { who: 'Raúl', text: 'Se lo llevaron para abajo, por las cloacas. Dijeron que era la entrada de servicio del palacio.' },
+    { who: 'Raúl', text: 'Y ahora que lo pienso, todo está bastante duro por allá. Digo, vigilado.' },
+  ],
+
+  // --- Las cloacas ---
+  bicho: [
+    { who: 'Roberto', text: 'Soy un bichito de luz. Bueno, de rosca. Bueno, de oficina.' },
+    { who: 'Roberto', text: 'Estoy en la tubería porque es lo único con trabajo estable. Un grupo de reclutas ensayó acá la reverencia. Dicen "Su Majestad" con acento raro.' },
+    n('¿Y qué tiene que ver con mi perro?'),
+    { who: 'Roberto', text: 'No sé. A mí no me cuentan nada, soy un bichito. Pero me dijeron que si algo pesa, se empuja.' },
+  ],
+  sapo: [
+    { who: 'Sapo', text: 'Croac. Soy el sapo del acertijo. No, no tengo acertijo. Tengo un consejo.' },
+    { who: 'Sapo', text: 'Las placas del piso se aprietan con peso. Las cajas pesan. Nacho también, pero más gracioso.' },
+    { who: 'Sapo', text: 'Si trabás una caja, hay una solución clásica: morir. Es el botón de reinicio de la vida.' },
+    { who: 'Sapo', text: 'Y si ves una llave arriba de todo: una caja es una escalera con ínfulas.' },
+  ],
+
+  // --- La fortaleza ---
+  fila: [
+    { who: 'Monstruo de la fila', text: 'Estoy esperando para ver al Rey. Llevo tres semanas. Dicen que da audiencia los martes.' },
+    n('¿Qué Rey?'),
+    { who: 'Monstruo de la fila', text: 'El del Mundo. Lo vio el espía en una casa, mirando todo desde un almohadón. Mucho porte.' },
+    { who: 'Monstruo de la fila', text: 'Si querés pasar, tenés que cruzar la fortaleza. Hay cañones, bloques, trampas y una cerradura. Lo normal en una fortaleza.' },
   ],
 };
 
@@ -133,6 +187,16 @@ export const deathLines = {
     'Caíste al vacío. El vacío te extrañaba.',
     'Te fuiste para abajo. Como las acciones.',
     'Caída libre. Ninguna ganancia, mucha vergüenza.',
+  ],
+  crush: [
+    'Te cayó un bloque encima. Las cargas pesadas también tienen sentimientos.',
+    'Aplastado. Quedaste más finito, eso sí.',
+    'Bloque: 1. Nacho: plano. El Narrador sugiere mirar hacia arriba la próxima.',
+  ],
+  shot: [
+    'Te acertó un proyectil. Fue un tiro lindo, si no eras vos.',
+    'Pum. Directo al orgullo. Y un poquito al resto.',
+    'Te dieron. A veces lo mejor es agacharse. Si se pudiera.',
   ],
   enemy: [
     'Una calavera te chocó. Qué falta de distancia personal.',

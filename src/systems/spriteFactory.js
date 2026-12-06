@@ -34,6 +34,18 @@ export function createAnimations(scene) {
     repeat: -1,
   });
   anims.create({
+    key: 'spikyWalk',
+    frames: tileIds.spikyFrames.map((frame) => ({ key: 'tiles', frame })),
+    frameRate: 4,
+    repeat: -1,
+  });
+  anims.create({
+    key: 'flyerFly',
+    frames: tileIds.flyerFrames.map((frame) => ({ key: 'tiles', frame })),
+    frameRate: 6,
+    repeat: -1,
+  });
+  anims.create({
     key: 'enemyWalk',
     frames: tileIds.enemyFrames.map((frame) => ({ key: 'tiles', frame })),
     frameRate: 4,

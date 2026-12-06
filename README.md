@@ -25,9 +25,11 @@ Todo son archivos estáticos con rutas relativas, así que funciona en `https://
 
 | Acción | Teclado | Táctil |
 |---|---|---|
-| Mover | Flechas o A / D | Botones < > |
+| Mover | Flechas o A / D | Joystick flotante (apoyá el pulgar en la mitad izquierda) |
 | Saltar | Espacio, W, Flecha arriba o Z | SALTO |
-| Hablar / avanzar diálogo | E o Enter | HABLAR o tocar la caja de diálogo |
+| Hablar / usar salida / avanzar diálogo | E o Enter | HABLAR o tocar la caja de diálogo |
+
+En Android el celu vibra al apretar botones, juntar huesos, morir, etc. (se apaga con el botón VIBRACION del pie de pantalla; iOS Safari no soporta vibración web).
 
 ## Estructura
 

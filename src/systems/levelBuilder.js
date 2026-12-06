@@ -2,15 +2,43 @@ import { tileSize, tileIds, customDecor } from '../config/constants.js';
 
 const emptyTile = -1;
 
+// Caracter del mapa -> entidad. Ver la leyenda en levelOne.js.
 const spawnChars = {
-  P: 'player',
-  o: 'bone',
-  c: 'checkpoint',
-  e: 'enemy',
-  D: 'dog',
-  M: 'guard',
-  '^': 'spikes',
+  P: { type: 'player' },
+  o: { type: 'bone' },
+  c: { type: 'checkpoint' },
+  e: { type: 'enemy', kind: 'skull' },
+  z: { type: 'enemy', kind: 'spiky' },
+  y: { type: 'flyer', axis: 'x', tiles: 4 },
+  Y: { type: 'flyer', axis: 'y', tiles: 3 },
+  '^': { type: 'spikes' },
+  D: { type: 'dog' },
+  M: { type: 'guard' },
+  X: { type: 'exit' },
+  H: { type: 'mover', axis: 'x', tiles: 5 },
+  W: { type: 'mover', axis: 'x', tiles: 3 },
+  V: { type: 'mover', axis: 'y', tiles: 5 },
+  F: { type: 'faller' },
+  R: { type: 'dropper' },
+  q: { type: 'shooter', direction: -1, mode: 'straight' },
+  Q: { type: 'shooter', direction: 1, mode: 'straight' },
+  u: { type: 'shooter', direction: -1, mode: 'lob' },
+  U: { type: 'shooter', direction: 1, mode: 'lob' },
+  C: { type: 'crate' },
+  K: { type: 'key' },
+  L: { type: 'lock' },
+  b: { type: 'plate', group: 'b' },
+  n: { type: 'plate', group: 'n' },
+  j: { type: 'plate', group: 'j' },
+  G: { type: 'gate', group: 'b' },
+  N: { type: 'gate', group: 'n' },
+  J: { type: 'gate', group: 'j' },
 };
+
+// Plataformas de 2 tiles de ancho: el centro queda entre el tile marcado y el siguiente,
+// y la superficie a ras del borde superior del tile.
+const wideTypes = new Set(['mover', 'faller']);
+
 
 // Parsea el mapa ASCII a datos puros (sin tocar Phaser).
 // Devuelve: terrain (grilla de indices de tile), decor y spawns (posiciones en pixeles, centro del tile).
@@ -34,7 +62,12 @@ export function parseLevel(levelData) {
 
       const center = { x: x * tileSize + tileSize / 2, y: y * tileSize + tileSize / 2 };
       if (spawnChars[cell]) {
-        spawns.push({ type: spawnChars[cell], ...center });
+        const spawn = { ...spawnChars[cell], ...center };
+        if (wideTypes.has(spawn.type)) {
+          spawn.x += tileSize / 2;
+          spawn.y -= tileSize / 2 - 4;
+        }
+        spawns.push(spawn);
       } else if (npcKeys[cell]) {
         spawns.push({ type: 'npc', key: npcKeys[cell], ...center });
       } else if (customDecor[cell]) {

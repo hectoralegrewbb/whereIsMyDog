@@ -29,6 +29,23 @@ export const physics = {
 
 export const playerBody = { width: 8, height: 13, offsetX: 4, offsetY: 3 };
 
+export const hazards = {
+  moverSpeed: 36,
+  fallerShakeMs: 450,
+  fallerFallMs: 1300,
+  fallerRespawnMs: 3200,
+  dropperTriggerX: 11,
+  dropperWarnMs: 380,
+  dropperFallSpeed: 330,
+  dropperRiseSpeed: 45,
+  dropperRestMs: 700,
+  bulletSpeed: 58,
+  lobSpeedX: 62,
+  lobSpeedY: -170,
+  shooterIntervalMs: 2300,
+  shooterRange: 190,
+};
+
 export const gameplay = {
   respawnDelayMs: 650,
   dialogOpenCooldownMs: 180,
@@ -60,6 +77,13 @@ export const tileIds = {
   checkpointOff: 76,
   checkpointOn: 77,
   enemyFrames: [280, 281],
+  spikyFrames: [300, 301],
+  flyerFrames: [264, 265],
+  dropper: 10,
+  key: 96,
+  shooter: 386,
+  lobber: 385,
+  exitDefault: 56,
   decor: {
     f: 17, // flores
     T: 33, // pino
@@ -82,6 +106,9 @@ export const npcVisuals = {
   bicho: { texture: 'tiles', frame: 260 },
   fantasma: { texture: 'tiles', frame: 320 },
   hamburguesa: { texture: 'tiles', frame: 360 },
+  capataz: { texture: 'tiles', frame: 262 },
+  fila: { texture: 'tiles', frame: 244 },
+  sapo: { texture: 'tiles', frame: 366 },
   alfombra: { texture: 'rug', bob: false },
   puerta: { texture: 'tiles', frame: 56, bob: false },
 };

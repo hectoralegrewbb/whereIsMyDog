@@ -8,12 +8,14 @@ import {
   deathLines,
   deathMilestones,
   endingLines,
+  levelOutros,
 } from '../data/dialogues.js';
 import { InputController } from '../systems/inputController.js';
 import { InteractionSystem } from '../systems/interactionSystem.js';
 import { buildWorld } from '../systems/worldFactory.js';
 import { Sfx } from '../systems/sfx.js';
 import { runState } from '../systems/runState.js';
+import { haptics } from '../systems/haptics.js';
 
 const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
 
@@ -58,6 +60,38 @@ export class GameScene extends Phaser.Scene {
     const { player, world } = this;
     this.physics.add.collider(player, world.groundLayer);
     this.physics.add.collider(world.enemies, world.groundLayer);
+    this.physics.add.collider(world.enemies, world.gates);
+    this.physics.add.collider(world.crates, world.groundLayer);
+    this.physics.add.collider(world.crates, world.gates);
+    this.physics.add.collider(world.crates, world.crates);
+    this.physics.add.collider(world.crates, world.movers);
+    this.physics.add.collider(world.crates, world.fallers);
+    this.physics.add.collider(world.droppers, world.groundLayer);
+    this.physics.add.collider(world.projectiles, world.groundLayer, (bullet) => bullet.destroy());
+    this.physics.add.collider(world.projectiles, world.gates, (bullet) => bullet.destroy());
+    this.physics.add.collider(world.projectiles, world.crates, (bullet) => bullet.destroy());
+
+    // Contra las cajas Nacho no es empujable (ellas toman su velocidad); contra el resto si,
+    // porque dos cuerpos inamovibles se atraviesan entre si (plataformas moviles).
+    this.physics.add.collider(
+      player,
+      world.crates,
+      () => { player.body.pushable = true; },
+      () => { player.body.pushable = false; return true; },
+    );
+    this.physics.add.collider(player, world.gates);
+    this.physics.add.collider(player, world.movers, (_p, platform) => this.carryPlayer(platform));
+    this.physics.add.collider(player, world.fallers, (_p, platform) => {
+      if (player.body.touching.down) platform.trigger();
+    });
+    this.physics.add.overlap(player, world.droppers, (_p, block) => {
+      if (block.isDeadly()) this.killPlayer('crush');
+    });
+    this.physics.add.overlap(player, world.projectiles, (_p, bullet) => {
+      bullet.destroy();
+      this.killPlayer('shot');
+    });
+    this.physics.add.overlap(player, world.keys, (_p, key) => this.collectKey(key));
     this.physics.add.overlap(player, world.spikes, () => this.killPlayer('spikes'));
     this.physics.add.overlap(player, world.enemies, (_player, enemy) => this.onEnemyTouch(enemy));
     this.physics.add.overlap(player, world.bones, (_player, bone) => this.collectBone(bone));
@@ -74,7 +108,7 @@ export class GameScene extends Phaser.Scene {
     camera.fadeIn(400);
   }
 
-  update(time) {
+  update(time, delta) {
     const input = this.inputController.read();
 
     if (this.state.dialogOpen) {
@@ -85,6 +119,13 @@ export class GameScene extends Phaser.Scene {
     this.player.isFrozen = isFrozen;
     this.player.update(input, time);
     this.world.enemies.getChildren().forEach((enemy) => enemy.update());
+    this.world.movers.getChildren().forEach((mover) => mover.update());
+    this.world.droppers.getChildren().forEach((block) => block.update(this.player));
+    this.world.shooters.forEach((shooter) => shooter.update(this.player, delta));
+    const crates = this.world.crates.getChildren();
+    crates.forEach((crate) => crate.update(this.world.pixelHeight));
+    this.world.puzzle.update(this.player, crates);
+    this.checkExit(input, isFrozen);
 
     const nearestNpc = this.interaction.update(this.player, !isFrozen);
     if (nearestNpc && !isFrozen && input.actionPressed) this.talkTo(nearestNpc);
@@ -135,10 +176,37 @@ export class GameScene extends Phaser.Scene {
 
   // --- Reglas de juego ---
 
+  // Sobre una plataforma movil, Nacho se desplaza con ella.
+  carryPlayer(platform) {
+    if (this.player.body.touching.down && platform.body.touching.up) {
+      this.player.x += platform.body.deltaX();
+    }
+  }
+
+  collectKey(key) {
+    key.destroy();
+    this.world.puzzle.hasKey = true;
+    this.sfx.play('bone');
+    haptics.play('unlock');
+    this.toast('Conseguiste una llave. No preguntes de que.');
+    this.pushHud();
+  }
+
+  checkExit(input, isFrozen) {
+    if (isFrozen || this.state.leaving) return;
+    const exit = this.world.exits.getChildren()[0];
+    if (!exit || !input.actionPressed) return;
+    if (Phaser.Math.Distance.Between(this.player.x, this.player.y, exit.x, exit.y) > 18) return;
+    const lines = levelOutros[this.levelId];
+    if (lines) this.openDialogue(lines, () => this.leaveLevel());
+    else this.leaveLevel();
+  }
+
   collectBone(bone) {
     bone.destroy();
     runState.bones += 1;
     this.sfx.play('bone');
+    haptics.play('bone');
     this.toast(pickRandom(boneLines));
     this.pushHud();
   }
@@ -149,16 +217,18 @@ export class GameScene extends Phaser.Scene {
     flag.setFrame(tileIds.checkpointOn);
     this.respawnPoint = { x: flag.x, y: flag.y };
     this.sfx.play('checkpoint');
+    haptics.play('checkpoint');
     this.toast(pickRandom(checkpointLines));
   }
 
   onEnemyTouch(enemy) {
     if (enemy.isSquashed || this.player.isDead) return;
     const isStomp = this.player.body.velocity.y > 40 && this.player.body.bottom <= enemy.body.top + 8;
-    if (isStomp) {
+    if (isStomp && enemy.stompable !== false) {
       enemy.squash();
       this.player.bounce();
       this.sfx.play('stomp');
+      haptics.play('stomp');
     } else {
       this.killPlayer('enemy');
     }
@@ -169,11 +239,13 @@ export class GameScene extends Phaser.Scene {
     runState.deaths += 1;
     this.player.die();
     this.sfx.play('death');
+    haptics.play('death');
     this.cameras.main.shake(180, 0.012);
-    this.toast(deathMilestones[runState.deaths] || pickRandom(deathLines[cause]));
+    this.toast(deathMilestones[runState.deaths] || pickRandom(deathLines[cause] || deathLines.enemy));
     this.pushHud();
     this.time.delayedCall(gameplay.respawnDelayMs, () => {
       this.player.respawn(this.respawnPoint.x, this.respawnPoint.y);
+      this.world.crates.getChildren().forEach((crate) => crate.body.reset(crate.home.x, crate.home.y));
     });
   }
 
@@ -183,6 +255,7 @@ export class GameScene extends Phaser.Scene {
     this.world.dog.celebrate();
     this.openDialogue(endingLines({ rugChecked: runState.rugChecked }), () => {
       this.sfx.play('win');
+      haptics.play('win');
       this.game.events.emit(events.levelClear, this.summary());
     });
   }

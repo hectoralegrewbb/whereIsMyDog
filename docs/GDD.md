@@ -46,29 +46,29 @@ El chiste de fondo: el perro se llama Chorizo y nadie puede decir "se me perdió
 
 Los nombres de Nacho y Chorizo están en `src/data/dialogues.js` (`names`). Cambiarlos es una línea.
 
-## Mecánicas (v0.1)
+## Mecánicas (v0.2)
 
-- Mover, saltar (variable), una acción: hablar.
-- Pinchos y enemigos matan; respawn en el último checkpoint con un chiste de muerte.
-- Enemigos patrulleros: se pueden pisar (stomp) o esquivar.
-- Huesos coleccionables (17 en total) con frase al recogerlos. Son opcionales; algunos están en plataformas altas.
-- Checkpoints con frase.
-- Plataformas de un solo sentido.
-- Meta: llegar a Chorizo, diálogo final con la revelación, pantalla de resumen (huesos y muertes).
+- Mover, saltar (variable), una acción: hablar / usar la salida.
+- Pinchos y enemigos matan; respawn en el último checkpoint con un chiste de muerte (pinchos, caída, enemigo, aplastado, disparo).
+- Enemigos: calavera (patrulla, se pisa), pinchudo (patrulla, NO se pisa), volador (va y viene, se pisa), cañón (dispara recto) y mortero (dispara en arco). Los disparadores solo actúan si Nacho está cerca.
+- Plataformas: de un solo sentido, móviles (horizontal / ascensor) y que caen (tiemblan y reaparecen).
+- Bloques del cielo: caen al pasar por debajo, descansan y vuelven a subir.
+- Puzzles: cajas empujables, placas de presión (en pozos o en el piso), compuertas que se abren con TODAS las placas de su grupo, llave + cerradura. Si se traba una caja, morir reinicia las cajas.
+- Huesos coleccionables con frase. Checkpoints con frase.
+- Salida de nivel (puerta) con diálogo de cierre; el último nivel termina en Chorizo.
+- Táctil: joystick flotante + botones SALTO / HABLAR con feedback y vibración.
 
 ## Estructura
 
-### Nivel 1: "La casa" (32 x 12 tiles)
+Cada NPC está donde está por una razón (su puesto, su oficio o su manía), y sus pistas son ambiguas a propósito: la verdad sale recién al final.
 
-Tutorial con el Narrador. Alfombra interactiva (3 variantes según cuántas veces la mirés), un hueso en un estante, bolsa de comida y la puerta. Se puede salir directo sin mirar la alfombra.
+1. **La casa** (32x12): tutorial con el Narrador, alfombra y puerta.
+2. **El barrio** (92x12): Don Hongo en su puesto de hongos, el Cartel en el cruce, Gladys en la parada del 60, Eduardo en la plaza, Doña Doble al pie de la escalera de incendios (la salida).
+3. **La obra** (104x12): Marta la capataz en la entrada, bloques del cielo, plataformas que caen, plataforma móvil, ascensor hacia Raúl (fantasma) y la salida.
+4. **Las cloacas** (96x12): Roberto en la tubería y el Sapo con pistas. Puzzle 1 caja + placa + compuerta; puzzle 2 dos cajas y dos placas; puzzle 3 caja como escalón para la llave; cerradura y salida.
+5. **La fortaleza** (116x12): el monstruo de la fila, cañones, plataformas que caen, volador, bloques del cielo, móvil, mortero, llave y cerradura. Final con Chorizo y la confusión revelada.
 
-### Nivel 2: "El barrio" (119 x 12 tiles)
-
-1. **Las calles**: tutorial de salto sobre pinchos y un pozo. Don Hongo y el Cartel.
-2. **La subida**: Gladys, primer enemigo, checkpoint.
-3. **Plaza del árbol**: Eduardo, pinchos más largos.
-4. **Las tuberías**: Roberto abajo; arriba, escalera de plataformas hacia Raúl y varios huesos.
-5. **La fortaleza**: Doña Doble, pozo con piedra, último enemigo, escalón y Chorizo coronado con sus guardias. Final con la confusión revelada.
+El mapa de cada nivel es ASCII (ver leyenda en `src/data/levelOne.js`); `docs/` no tiene el generador, los niveles se editan directo.
 
 ## Tono y reglas del humor
 
@@ -96,7 +96,8 @@ Tutorial con el Narrador. Alfombra interactiva (3 variantes según cuántas vece
 
 - Música y más SFX.
 - Segunda variante de diálogo por NPC y NPCs con elecciones.
-- Nivel 2 (cloacas) con tiles de tuberías del pack, plataformas móviles y nuevos enemigos.
+- Tiles de tuberías propios para las cloacas y un fondo por nivel.
+- Más puzzles (interruptores con temporizador, cajas que se pueden tirar).
 - Colecciónables con efecto (por ejemplo, ladrar para abrir caminos).
 - Gamepad.
 - Guardado de huesos y mejores marcas en localStorage.
