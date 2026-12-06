@@ -24,6 +24,8 @@ const spawnChars = {
   Q: { type: 'shooter', direction: 1, mode: 'straight' },
   u: { type: 'shooter', direction: -1, mode: 'lob' },
   U: { type: 'shooter', direction: 1, mode: 'lob' },
+  s: { type: 'trap', phase: 0 },
+  S: { type: 'trap', phase: 0.5 },
   C: { type: 'crate' },
   K: { type: 'key' },
   L: { type: 'lock' },

@@ -51,8 +51,10 @@ Los nombres de Nacho y Chorizo están en `src/data/dialogues.js` (`names`). Camb
 - Mover, saltar (variable), una acción: hablar / usar la salida.
 - Pinchos y enemigos matan; respawn en el último checkpoint con un chiste de muerte (pinchos, caída, enemigo, aplastado, disparo).
 - Enemigos: calavera (patrulla, se pisa), pinchudo (patrulla, NO se pisa), volador (va y viene, se pisa), cañón (dispara recto) y mortero (dispara en arco). Los disparadores solo actúan si Nacho está cerca.
-- Plataformas: de un solo sentido, móviles (horizontal / ascensor) y que caen (tiemblan y reaparecen).
-- Bloques del cielo: caen al pasar por debajo, descansan y vuelven a subir.
+- Plataformas: de un solo sentido, móviles (horizontal / ascensor) y que caen (tiemblan, caen y reaparecen a los pocos segundos; queda un contorno fantasma donde vuelven).
+- Bloques del cielo: una linea punteada roja marca su trayectoria (parpadea al avisar); caen al pasar por debajo, descansan y vuelven a subir.
+- Pinchos que suben y bajan: tres puntitos rojos en el piso los delatan y la punta asoma y tiembla antes de salir.
+- Codigo de color: todo lo peligroso (enemigos, pinchos, proyectiles, bloques) es rojo; personajes y objetos amigables son blancos.
 - Puzzles: cajas empujables, placas de presión (en pozos o en el piso), compuertas que se abren con TODAS las placas de su grupo, llave + cerradura. Si se traba una caja, morir reinicia las cajas.
 - Huesos coleccionables con frase. Checkpoints con frase.
 - Salida de nivel (puerta) con diálogo de cierre; el último nivel termina en Chorizo.

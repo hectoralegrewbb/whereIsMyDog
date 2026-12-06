@@ -1,4 +1,4 @@
-import { tileIds } from '../config/constants.js';
+import { dangerTint, tileIds } from '../config/constants.js';
 import { parseLevel, buildTilemap, buildDecor, buildGroundUnderlay } from './levelBuilder.js';
 import { Player } from '../entities/player.js';
 import { Npc } from '../entities/npc.js';
@@ -9,6 +9,7 @@ import { FallingPlatform } from '../entities/fallingPlatform.js';
 import { Dropper } from '../entities/dropper.js';
 import { Flyer } from '../entities/flyer.js';
 import { Shooter } from '../entities/shooter.js';
+import { SpikeTrap } from '../entities/spikeTrap.js';
 import { Crate } from '../entities/crate.js';
 import { PuzzleSystem } from './puzzleSystem.js';
 
@@ -34,6 +35,7 @@ export function buildWorld(scene, levelData) {
     movers: scene.physics.add.group({ allowGravity: false, immovable: true }),
     fallers: scene.physics.add.group({ allowGravity: false, immovable: true }),
     droppers: scene.physics.add.group({ allowGravity: false }),
+    traps: scene.physics.add.group({ allowGravity: false }),
     projectiles: scene.physics.add.group({ allowGravity: false }),
     shooters: [],
     crates: scene.physics.add.group(),
@@ -90,11 +92,15 @@ const spawners = {
   },
 
   dropper(scene, world, { x, y }) {
-    world.droppers.add(new Dropper(scene, x, y));
+    world.droppers.add(new Dropper(scene, x, y, world.groundLayer));
   },
 
   shooter(scene, world, { x, y, direction, mode }) {
     world.shooters.push(new Shooter(scene, x, y, direction, mode, world.projectiles));
+  },
+
+  trap(scene, world, { x, y, phase }) {
+    world.traps.add(new SpikeTrap(scene, x, y, phase));
   },
 
   crate(scene, world, { x, y }) {
@@ -126,7 +132,7 @@ const spawners = {
   },
 
   spikes(scene, world, { x, y }) {
-    const spike = world.spikes.create(x, y, 'tiles', tileIds.spikes).setDepth(2);
+    const spike = world.spikes.create(x, y, 'tiles', tileIds.spikes).setDepth(2).setTint(dangerTint);
     spike.body.setSize(12, 6);
     spike.body.setOffset(2, 10);
   },

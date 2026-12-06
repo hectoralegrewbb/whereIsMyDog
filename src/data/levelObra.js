@@ -3,7 +3,7 @@
 //   # suelo   = plataforma de un sentido   ^ pinchos   P inicio   o hueso   c checkpoint
 //   e calavera (se pisa)  z pinchudo (no se pisa)  y/Y volador horizontal/vertical
 //   q/Q cañon recto izq/der   u/U mortero izq/der   H/W/V plataformas moviles   F plataforma que cae
-//   R bloque del cielo   C caja   b/n/j placas   G/N/J compuertas   K llave   L cerradura   X salida   D Chorizo   M guardia
+//   s/S pinchos que suben y bajan (S desfasado)   R bloque del cielo   C caja   b/n/j placas   G/N/J compuertas   K llave   L cerradura   X salida   D Chorizo   M guardia
 
 export const levelObra = {
   id: 'obra',
@@ -22,8 +22,8 @@ export const levelObra = {
     '...........................................................................................o..##########',
     '................................................y.............................................##########',
     '..........................................................................o.o.................##########',
-    '..............o.o..........................o...o...o..........................................##########',
-    '..P..p.1.w.p......^^..c.o.....o^.....o....................c.o.z...o..q..........c...o.^..o....##########',
+    '..............o.o..........................o...o...o..............o...........................##########',
+    '..P..p.1.w.p......^^..c.o.....o^.....o....................c.o.z..ss..q..........c...o.^..o....##########',
     '#########################################.F...F...F...F..##############.H......#############V.##########',
     '#########################################................##############........#############..##########',
   ],

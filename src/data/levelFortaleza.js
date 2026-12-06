@@ -3,7 +3,7 @@
 //   # suelo   = plataforma de un sentido   ^ pinchos   P inicio   o hueso   c checkpoint
 //   e calavera (se pisa)  z pinchudo (no se pisa)  y/Y volador horizontal/vertical
 //   q/Q cañon recto izq/der   u/U mortero izq/der   H/W/V plataformas moviles   F plataforma que cae
-//   R bloque del cielo   C caja   b/n/j placas   G/N/J compuertas   K llave   L cerradura   X salida   D Chorizo   M guardia
+//   s/S pinchos que suben y bajan (S desfasado)   R bloque del cielo   C caja   b/n/j placas   G/N/J compuertas   K llave   L cerradura   X salida   D Chorizo   M guardia
 
 export const levelFortaleza = {
   id: 'fortaleza',
@@ -22,7 +22,7 @@ export const levelFortaleza = {
     '...........................................y.................................===........L...........................',
     '.................................................................o.o....................L...........................',
     '......................................o...o...o...........................==............L...........................',
-    '..P...o..1..M.o.c...o...^^..o.o...q..............co....z...o...........c.o..o......u....L.c.o...^...oq..M...D...M...',
+    '..P...o..1..M.o.c...oss.^^..o.o...q..............co....z...o...........c.o..o......u....L.c.o.ss^...oq..M...D...M...',
     '####################################.F...F...F..###############H......##############################################',
     '####################################............###############.......##############################################',
   ],

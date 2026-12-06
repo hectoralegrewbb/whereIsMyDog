@@ -15,6 +15,10 @@ export const colors = {
 
 export const fontFamily = '"Press Start 2P", monospace';
 
+// Todo lo peligroso (enemigos, pinchos, proyectiles, bloques) se dibuja en este rojo;
+// los personajes y objetos amigables quedan en blanco.
+export const dangerTint = 0xff5e4d;
+
 export const physics = {
   gravity: 700,
   maxSpeed: 88,
@@ -34,8 +38,11 @@ export const playerBody = { width: 8, height: 13, offsetX: 4, offsetY: 3 };
 export const hazards = {
   moverSpeed: 36,
   fallerShakeMs: 450,
-  fallerFallMs: 1300,
-  fallerRespawnMs: 3200,
+  fallerFallMs: 700,
+  fallerRespawnMs: 2600,
+  trapHiddenMs: 2200,
+  trapWarnMs: 800,
+  trapUpMs: 1300,
   dropperTriggerX: 11,
   dropperWarnMs: 380,
   dropperFallSpeed: 330,

@@ -1,4 +1,4 @@
-import { hazards, tileIds } from '../config/constants.js';
+import { dangerTint, hazards, tileIds } from '../config/constants.js';
 
 // Torreta que dispara hacia un costado cada tanto. mode 'straight' = recto, 'lob' = en arco.
 // Solo dispara si el jugador esta cerca, para no gastar recursos fuera de pantalla.
@@ -7,6 +7,7 @@ export class Shooter extends Phaser.GameObjects.Sprite {
     super(scene, x, y, 'tiles', mode === 'lob' ? tileIds.lobber : tileIds.shooter);
     scene.add.existing(this);
     this.setDepth(3);
+    this.setTint(dangerTint);
     this.setFlipX(direction > 0);
 
     this.direction = direction;
@@ -25,7 +26,7 @@ export class Shooter extends Phaser.GameObjects.Sprite {
 
   fire() {
     const bullet = this.projectiles.create(this.x + this.direction * 8, this.y, 'bullet');
-    bullet.setDepth(4);
+    bullet.setDepth(4).setTint(dangerTint);
     bullet.body.setSize(4, 4);
     if (this.mode === 'lob') {
       bullet.body.setAllowGravity(true);

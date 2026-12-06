@@ -1,3 +1,4 @@
+import { dangerTint } from '../config/constants.js';
 const speed = 28;
 
 // Enemigo volador que va y viene en linea recta. Se puede pisar.
@@ -11,6 +12,7 @@ export class Flyer extends Phaser.Physics.Arcade.Sprite {
     this.body.setSize(12, 12);
     this.body.setOffset(2, 2);
     this.setDepth(3);
+    this.setTint(dangerTint);
     this.anims.play('flyerFly');
 
     this.stompable = true;

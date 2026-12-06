@@ -1,3 +1,4 @@
+import { dangerTint } from '../config/constants.js';
 const speed = 22;
 const patrolRadius = 56;
 
@@ -16,7 +17,7 @@ export class Patroller extends Phaser.Physics.Arcade.Sprite {
     scene.physics.add.existing(this);
 
     this.groundLayer = groundLayer;
-    this.originX = x;
+    this.homeX = x;
     this.direction = -1;
     this.isSquashed = false;
     this.stompable = config.stompable;
@@ -24,6 +25,7 @@ export class Patroller extends Phaser.Physics.Arcade.Sprite {
     this.body.setSize(12, 12);
     this.body.setOffset(2, 4);
     this.setDepth(3);
+    this.setTint(dangerTint);
     this.anims.play(config.anim);
   }
 
@@ -40,7 +42,7 @@ export class Patroller extends Phaser.Physics.Arcade.Sprite {
     const groundAhead = this.groundLayer.getTileAtWorldXY(this.x + lookAhead, this.body.bottom + 2);
     const hitWall =
       (this.direction < 0 && this.body.blocked.left) || (this.direction > 0 && this.body.blocked.right);
-    const offset = this.x - this.originX;
+    const offset = this.x - this.homeX;
     const tooFar = Math.abs(offset) > patrolRadius && Math.sign(offset) === this.direction;
     return !groundAhead || hitWall || tooFar;
   }

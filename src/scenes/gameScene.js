@@ -87,6 +87,9 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.overlap(player, world.droppers, (_p, block) => {
       if (block.isDeadly()) this.killPlayer('crush');
     });
+    this.physics.add.overlap(player, world.traps, (_p, trap) => {
+      if (trap.isDeadly()) this.killPlayer('spikes');
+    });
     this.physics.add.overlap(player, world.projectiles, (_p, bullet) => {
       bullet.destroy();
       this.killPlayer('shot');
@@ -120,6 +123,8 @@ export class GameScene extends Phaser.Scene {
     this.player.update(input, time);
     this.world.enemies.getChildren().forEach((enemy) => enemy.update());
     this.world.movers.getChildren().forEach((mover) => mover.update());
+    this.world.fallers.getChildren().forEach((platform) => platform.update(delta));
+    this.world.traps.getChildren().forEach((trap) => trap.update(delta));
     this.world.droppers.getChildren().forEach((block) => block.update(this.player));
     this.world.shooters.forEach((shooter) => shooter.update(this.player, delta));
     const crates = this.world.crates.getChildren();
@@ -265,6 +270,7 @@ export class GameScene extends Phaser.Scene {
     crates.getChildren().forEach((crate) => crate.body.reset(crate.home.x, crate.home.y));
     projectiles.clear(true, true);
     droppers.getChildren().forEach((block) => block.resetNow());
+    this.world.traps.getChildren().forEach((trap) => trap.resetNow());
     fallers.getChildren().forEach((platform) => platform.resetNow());
     shooters.forEach((shooter) => shooter.resetCooldown());
   }

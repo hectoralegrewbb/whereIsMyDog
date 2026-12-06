@@ -3,7 +3,7 @@
 //   # suelo   = plataforma de un sentido   ^ pinchos   P inicio   o hueso   c checkpoint
 //   e calavera (se pisa)  z pinchudo (no se pisa)  y/Y volador horizontal/vertical
 //   q/Q cañon recto izq/der   u/U mortero izq/der   H/W/V plataformas moviles   F plataforma que cae
-//   R bloque del cielo   C caja   b/n/j placas   G/N/J compuertas   K llave   L cerradura   X salida   D Chorizo   M guardia
+//   s/S pinchos que suben y bajan (S desfasado)   R bloque del cielo   C caja   b/n/j placas   G/N/J compuertas   K llave   L cerradura   X salida   D Chorizo   M guardia
 
 export const levelCloacas = {
   id: 'cloacas',
@@ -22,8 +22,8 @@ export const levelCloacas = {
     '.......................#..................................#...........................#.........',
     '.......................G..................................N..........K................L.........',
     '.......................G......................oo.....oo...N..........##...............L.........',
-    '..........oo...........G..................................N.....o.o..##...............L.........',
-    '..P....1.....2.C.o.....Gc..o..z...o.^^..u..C......C.......Nc..C......##..z..^^^.c.o...L.o.X.....',
+    '..........oo...........G..................................N.....o.o..##...........o...L.........',
+    '..P....1.....2.C.o.....Gc..o..z...o.^^..u..C......C.......Nc..C......##..z..^^^.c..sS.L.o.X.....',
     '##################.b##########################.n#####.n#########################################',
     '################################################################################################',
   ],
