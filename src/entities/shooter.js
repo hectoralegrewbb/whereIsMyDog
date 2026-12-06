@@ -37,4 +37,9 @@ export class Shooter extends Phaser.GameObjects.Sprite {
     this.scene.time.delayedCall(4500, () => bullet.active && bullet.destroy());
     this.scene.tweens.add({ targets: this, scaleX: 1.15, duration: 70, yoyo: true });
   }
+
+  // Tras la muerte de Nacho no dispara de inmediato.
+  resetCooldown() {
+    this.cooldown = hazards.shooterIntervalMs;
+  }
 }

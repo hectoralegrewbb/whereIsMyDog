@@ -16,6 +16,7 @@ export class FallingPlatform extends Phaser.Physics.Arcade.Image {
 
     this.home = { x, y };
     this.state = 'idle';
+    this.epoch = 0;
   }
 
   trigger() {
@@ -27,7 +28,7 @@ export class FallingPlatform extends Phaser.Physics.Arcade.Image {
       duration: 45,
       yoyo: true,
       repeat: Math.floor(hazards.fallerShakeMs / 90),
-      onComplete: () => this.fall(),
+      onComplete: () => this.state === 'shaking' && this.fall(),
     });
   }
 
@@ -35,14 +36,16 @@ export class FallingPlatform extends Phaser.Physics.Arcade.Image {
     this.state = 'falling';
     this.x = this.home.x;
     this.body.setAllowGravity(true);
-    this.scene.time.delayedCall(hazards.fallerFallMs, () => this.hide());
+    const epoch = this.epoch;
+    this.scene.time.delayedCall(hazards.fallerFallMs, () => epoch === this.epoch && this.hide());
   }
 
   hide() {
     this.state = 'gone';
     this.body.enable = false;
     this.setVisible(false);
-    this.scene.time.delayedCall(hazards.fallerRespawnMs, () => this.respawn());
+    const epoch = this.epoch;
+    this.scene.time.delayedCall(hazards.fallerRespawnMs, () => epoch === this.epoch && this.respawn());
   }
 
   respawn() {
@@ -52,5 +55,12 @@ export class FallingPlatform extends Phaser.Physics.Arcade.Image {
     this.body.setVelocity(0, 0);
     this.setVisible(true);
     this.state = 'idle';
+  }
+
+  // Vuelve a su lugar ya mismo y cancela cualquier temporizador pendiente.
+  resetNow() {
+    this.epoch += 1;
+    this.scene.tweens.killTweensOf(this);
+    this.respawn();
   }
 }

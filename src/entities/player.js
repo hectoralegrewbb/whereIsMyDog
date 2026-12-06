@@ -20,6 +20,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.jumpBufferedAt = -Infinity;
     this.isDead = false;
     this.isFrozen = false;
+    this.invulnerableUntil = 0;
   }
 
   update(input, time) {
@@ -68,8 +69,14 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     }
   }
 
+  // Rebote corto al pisar un enemigo: lo justo para sentir el impacto.
   bounce() {
-    this.setVelocityY(-160);
+    this.setVelocityY(physics.stompBounce);
+    this.lastGroundedAt = -Infinity;
+  }
+
+  isInvulnerable(time) {
+    return time < this.invulnerableUntil;
   }
 
   die() {
@@ -86,11 +93,12 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.setVisible(true);
     this.setTexture('nachoIdle');
     this.isDead = false;
+    this.invulnerableUntil = this.scene.time.now + physics.respawnGraceMs;
     this.scene.tweens.add({
       targets: this,
       alpha: { from: 0.2, to: 1 },
       duration: 120,
-      repeat: 4,
+      repeat: Math.floor(physics.respawnGraceMs / 120) - 1,
     });
   }
 }

@@ -13,6 +13,8 @@ export class TouchControls {
   constructor(scene) {
     this.scene = scene;
     scene.input.addPointer(3);
+    this.activeIds = new Set();
+    this.bindPointerTracking();
 
     const { width, height } = scene.scale;
     this.stickHome = { x: 120, y: height - 110 };
@@ -22,9 +24,43 @@ export class TouchControls {
     this.createStick();
     this.buttons = [
       { key: 'jump', x: width - 100, y: height - 108, radius: 70, label: 'SALTO' },
-      { key: 'action', x: width - 232, y: height - 76, radius: 48, label: 'HABLAR' },
+      { key: 'action', x: width - 258, y: height - 70, radius: 48, label: 'HABLAR' },
     ].map((button) => this.createButton(button));
     this.createHapticsToggle(width, height);
+  }
+
+  // Rastrea los toques por eventos (no solo por `isDown`): si el sistema cancela un toque
+  // (gesto de borde, cambio de app) los controles se sueltan en vez de quedarse trabados.
+  bindPointerTracking() {
+    const { input } = this.scene;
+    input.on('pointerdown', (pointer) => this.activeIds.add(pointer.id));
+    input.on('pointerup', (pointer) => this.activeIds.delete(pointer.id));
+    input.on('pointerupoutside', (pointer) => this.activeIds.delete(pointer.id));
+    input.on('gameout', () => this.releaseAll());
+
+    const releaseIfNoTouches = (event) => {
+      if (!event.touches || event.touches.length === 0) this.releaseAll();
+    };
+    this.nativeListeners = [
+      ['touchend', releaseIfNoTouches],
+      ['touchcancel', () => this.releaseAll()],
+      ['blur', () => this.releaseAll()],
+    ];
+    this.nativeListeners.forEach(([name, handler]) => window.addEventListener(name, handler, { passive: true }));
+    this.scene.events.once('shutdown', () => this.destroyListeners());
+  }
+
+  destroyListeners() {
+    this.nativeListeners.forEach(([name, handler]) => window.removeEventListener(name, handler));
+  }
+
+  releaseAll() {
+    this.activeIds.clear();
+    this.stickPointerId = null;
+    touchState.left = false;
+    touchState.right = false;
+    touchState.jump = false;
+    touchState.action = false;
   }
 
   createStick() {
@@ -72,13 +108,6 @@ export class TouchControls {
     this.hapticsText.setText(haptics.enabled ? 'VIBRACION: SI' : 'VIBRACION: NO');
   }
 
-  update() {
-    const downPointers = this.scene.input.manager.pointers.filter((pointer) => pointer.isDown);
-    this.updateStick(downPointers);
-    const freePointers = downPointers.filter((pointer) => pointer.id !== this.stickPointerId);
-    this.buttons.forEach((button) => this.updateButton(button, freePointers));
-  }
-
   updateStick(downPointers) {
     const { width } = this.scene.scale;
     let stick = downPointers.find((pointer) => pointer.id === this.stickPointerId);
@@ -119,12 +148,32 @@ export class TouchControls {
       .setFillStyle(0xffffff, isActive ? 0.5 : 0.25);
   }
 
-  updateButton(button, pointers) {
-    const isPressed =
-      !touchState.locked &&
-      pointers.some(
-        (pointer) => Phaser.Math.Distance.Between(pointer.x, pointer.y, button.x, button.y) <= button.radius * 1.2,
-      );
+  // Cada dedo cuenta para un solo boton (el mas cercano), asi no se apretan dos a la vez.
+  nearestButton(pointer) {
+    let best = null;
+    let bestDistance = Infinity;
+    this.buttons.forEach((button) => {
+      const distance = Phaser.Math.Distance.Between(pointer.x, pointer.y, button.x, button.y);
+      if (distance <= button.radius * 1.15 && distance < bestDistance) {
+        best = button;
+        bestDistance = distance;
+      }
+    });
+    return best;
+  }
+
+  update() {
+    const downPointers = this.scene.input.manager.pointers.filter(
+      (pointer) => pointer.isDown && this.activeIds.has(pointer.id),
+    );
+    this.updateStick(downPointers);
+    const freePointers = downPointers.filter((pointer) => pointer.id !== this.stickPointerId);
+    const pressedKeys = new Set(freePointers.map((pointer) => this.nearestButton(pointer)?.key));
+    this.buttons.forEach((button) => this.updateButton(button, pressedKeys.has(button.key)));
+  }
+
+  updateButton(button, isPressed) {
+    // Los botones tambien funcionan con un dialogo abierto: sirven para avanzar el texto.
     if (isPressed && !button.wasPressed) haptics.play('tap');
     button.wasPressed = isPressed;
     touchState[button.key] = isPressed;

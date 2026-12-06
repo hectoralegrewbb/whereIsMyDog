@@ -221,10 +221,18 @@ export class GameScene extends Phaser.Scene {
     this.toast(pickRandom(checkpointLines));
   }
 
+  // Pisotón: Nacho cae (o esta en el aire) con los pies a la altura de la cabeza del enemigo.
+  // Es tolerante a proposito: un pisotón "casi" tiene que contar.
+  isStomping(enemy) {
+    const { body } = this.player;
+    const feetAboveHead = body.bottom <= enemy.body.top + 10;
+    const cameFromAbove = body.prev.y + body.height <= enemy.body.top + 8;
+    return body.velocity.y > -30 && (feetAboveHead || cameFromAbove);
+  }
+
   onEnemyTouch(enemy) {
     if (enemy.isSquashed || this.player.isDead) return;
-    const isStomp = this.player.body.velocity.y > 40 && this.player.body.bottom <= enemy.body.top + 8;
-    if (isStomp && enemy.stompable !== false) {
+    if (enemy.stompable !== false && this.isStomping(enemy)) {
       enemy.squash();
       this.player.bounce();
       this.sfx.play('stomp');
@@ -236,6 +244,8 @@ export class GameScene extends Phaser.Scene {
 
   killPlayer(cause) {
     if (this.player.isDead || this.state.finished) return;
+    // Tras reaparecer hay unos instantes de gracia (menos para las caidas al vacio).
+    if (cause !== 'fall' && this.player.isInvulnerable(this.time.now)) return;
     runState.deaths += 1;
     this.player.die();
     this.sfx.play('death');
@@ -245,8 +255,18 @@ export class GameScene extends Phaser.Scene {
     this.pushHud();
     this.time.delayedCall(gameplay.respawnDelayMs, () => {
       this.player.respawn(this.respawnPoint.x, this.respawnPoint.y);
-      this.world.crates.getChildren().forEach((crate) => crate.body.reset(crate.home.x, crate.home.y));
+      this.resetHazards();
     });
+  }
+
+  // Al reaparecer se limpian los ataques en curso para no morir al instante.
+  resetHazards() {
+    const { crates, projectiles, droppers, fallers, shooters } = this.world;
+    crates.getChildren().forEach((crate) => crate.body.reset(crate.home.x, crate.home.y));
+    projectiles.clear(true, true);
+    droppers.getChildren().forEach((block) => block.resetNow());
+    fallers.getChildren().forEach((platform) => platform.resetNow());
+    shooters.forEach((shooter) => shooter.resetCooldown());
   }
 
   reachDog() {

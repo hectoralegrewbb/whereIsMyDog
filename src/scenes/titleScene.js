@@ -40,10 +40,23 @@ export class TitleScene extends Phaser.Scene {
   startGame() {
     if (this.hasStarted) return;
     this.hasStarted = true;
+    this.enterFullscreen();
     resetRun();
     this.scene.start('game', { levelId: firstLevelId });
   }
 }
+
+// Pantalla completa + apaisado en celulares (Android). iOS Safari no lo permite: se ignora el error.
+TitleScene.prototype.enterFullscreen = function enterFullscreen() {
+  if (!this.sys.game.device.input.touch) return;
+  try {
+    const root = document.documentElement;
+    if (!document.fullscreenElement && root.requestFullscreen) root.requestFullscreen().catch(() => {});
+    if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
+  } catch (error) {
+    // Sin soporte: el juego sigue funcionando en ventana normal.
+  }
+};
 
 // Parte el titulo en dos lineas para que entre en pantalla
 function splitTitle(title) {

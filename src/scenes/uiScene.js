@@ -14,6 +14,7 @@ export class UIScene extends Phaser.Scene {
 
   create() {
     const { width, height } = this.scale;
+    Object.assign(touchState, { left: false, right: false, jump: false, action: false, locked: false });
     this.sfx = new Sfx(this);
     this.dialog = new DialogBox(this, this.sfx);
 

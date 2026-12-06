@@ -12,8 +12,10 @@ export class Dropper extends Phaser.Physics.Arcade.Sprite {
     this.body.setOffset(1, 1);
     this.setDepth(3);
 
+    this.home = { x, y };
     this.homeY = y;
     this.state = 'idle';
+    this.epoch = 0;
   }
 
   isDeadly() {
@@ -39,7 +41,7 @@ export class Dropper extends Phaser.Physics.Arcade.Sprite {
       duration: 40,
       yoyo: true,
       repeat: Math.floor(hazards.dropperWarnMs / 80),
-      onComplete: () => this.drop(),
+      onComplete: () => this.state === 'warning' && this.drop(),
     });
   }
 
@@ -52,7 +54,9 @@ export class Dropper extends Phaser.Physics.Arcade.Sprite {
     this.state = 'resting';
     this.body.setVelocityY(0);
     this.scene.cameras.main.shake(90, 0.004);
+    const epoch = this.epoch;
     this.scene.time.delayedCall(hazards.dropperRestMs, () => {
+      if (epoch !== this.epoch) return;
       this.state = 'rising';
       this.body.setVelocityY(-hazards.dropperRiseSpeed);
     });
@@ -62,5 +66,13 @@ export class Dropper extends Phaser.Physics.Arcade.Sprite {
     this.state = 'idle';
     this.body.setVelocityY(0);
     this.y = this.homeY;
+  }
+
+  // Vuelve a su lugar ya mismo y cancela cualquier temporizador pendiente.
+  resetNow() {
+    this.epoch += 1;
+    this.scene.tweens.killTweensOf(this);
+    this.body.reset(this.home.x, this.home.y);
+    this.state = 'idle';
   }
 }
