@@ -18,12 +18,8 @@ const v = (text) => ({ who: names.narrator, text });
 // Se abre al empezar cada nivel
 export const levelIntros = {
   house: [
-    v('Nacho volvió del trabajo después de un día larguísimo. Tan larguísimo que ya ni se acordaba de su nombre. Nacho. Era Nacho.'),
-    v('De camino pasó por el súper y le compró comida a su perro. De la buena. De la cara. De la que ni él se compra.'),
-    n('¡Chorizo! ¡Llegó la comida!'),
-    v('Silencio. Ni un ladrido, ni una uña sobre el piso. Nada.'),
-    n('¿Chorizo?'),
-    v('Seguro está debajo de la alfombra. Los perros viven ahí, es sabido. O afuera. Vos decidí.'),
+    n('¡Chorizo! ¡Te traje la comida cara!'),
+    v('Ni un ladrido. Probá debajo de la alfombra. Ahí viven los perros, es sabido.'),
   ],
   barrio: [
     v('Afuera esperaba la ciudad: acogedora, vibrante y con más pinchos por metro cuadrado que cualquier otra.'),
@@ -83,9 +79,9 @@ export const npcDialogues = {
 
   puerta: ({ rugChecked }) => [
     rugChecked
-      ? v('Con el orgullo herido y un fideo pegado en la mano, Nacho salió a la calle.')
-      : v('Nacho salió directo, sin mirar debajo de la alfombra. Mucha confianza. Cero criterio. Pero bueno, vamos.'),
-    n('Todo sea por Chorizo.'),
+      ? v('Nacho abrió la puerta con un cuarto de fideo pegado en la mano.')
+      : v('Nacho abrió la puerta. La alfombra se quedó con sus secretos.'),
+    n('¡Huellas! Van para el puesto de hongos. Chorizo, allá voy.'),
   ],
 
   // --- El barrio ---
