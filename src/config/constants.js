@@ -20,17 +20,17 @@ export const fontFamily = '"Press Start 2P", monospace';
 export const dangerTint = 0xff5e4d;
 
 export const physics = {
-  gravity: 700,
-  maxSpeed: 88,
-  acceleration: 700,
-  drag: 900,
-  stompBounce: -150,
+  gravity: 720,
+  maxSpeed: 92,
+  acceleration: 780,
+  drag: 950,
+  stompBounce: -180,
   respawnGraceMs: 1200,
-  jumpVelocity: -250,
-  jumpCutFactor: 0.5,
-  coyoteMs: 90,
-  jumpBufferMs: 110,
-  maxFallSpeed: 320,
+  jumpVelocity: -268,
+  jumpCutFactor: 0.45,
+  coyoteMs: 105,
+  jumpBufferMs: 120,
+  maxFallSpeed: 340,
 };
 
 export const playerBody = { width: 8, height: 13, offsetX: 4, offsetY: 3 };
