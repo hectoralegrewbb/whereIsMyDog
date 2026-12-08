@@ -5,10 +5,11 @@ export class Crate extends Phaser.Physics.Arcade.Image {
     scene.add.existing(this);
     scene.physics.add.existing(this);
 
-    this.body.setSize(12, 14);
-    this.body.setOffset(2, 2);
+    this.body.setSize(16, 16);
+    this.body.setOffset(0, 0);
     this.body.setDragX(900);
-    this.body.setMaxVelocity(100, 400);
+    this.body.setMaxVelocity(52, 400);
+    this.setCollideWorldBounds(true);
     this.setDepth(3);
     this.home = { x, y };
   }

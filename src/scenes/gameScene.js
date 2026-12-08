@@ -73,14 +73,18 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.collider(world.projectiles, world.gates, (bullet) => bullet.destroy());
     this.physics.add.collider(world.projectiles, world.crates, (bullet) => bullet.destroy());
 
-    // Contra las cajas Nacho no es empujable (ellas toman su velocidad); contra el resto si,
-    // porque dos cuerpos inamovibles se atraviesan entre si (plataformas moviles).
-    this.physics.add.collider(
-      player,
-      world.crates,
-      () => { player.body.pushable = true; },
-      () => { player.body.pushable = false; return true; },
-    );
+    // Arcade resolves both bodies normally; never toggle pushability inside a process callback.
+    this.physics.add.collider(player, world.crates, (hero, crate) => {
+      const a = hero.body, b = crate.body;
+      const lateral = (a.touching.right && b.touching.left) || (a.touching.left && b.touching.right);
+      if (!lateral || hero.isDead) return;
+      const direction = a.center.x < b.center.x ? 1 : -1;
+      if (hero.moveIntent !== direction) return;
+      hero.pushing = true;
+      const speed = Math.min(52, Math.abs(a.velocity.x) + 18);
+      if (!(direction > 0 ? b.blocked.right : b.blocked.left)) b.setVelocityX(direction * speed);
+      a.setVelocityX(direction * Math.min(speed, Math.abs(a.velocity.x)));
+    });
     this.physics.add.collider(player, world.gates);
     this.physics.add.collider(player, world.movers, (_p, platform) => this.carryPlayer(platform));
     this.physics.add.collider(player, world.fallers, (_p, platform) => {
@@ -117,10 +121,14 @@ export class GameScene extends Phaser.Scene {
     const input = this.inputController.read();
 
     if (this.state.dialogOpen) {
+      this.fx.update(this.player, delta, false);
       if (input.actionPressed || input.jumpPressed) this.game.events.emit(events.dialogAdvance);
       return;
     }
-    if (this.state.finished || this.state.leaving) return;
+    if (this.state.finished || this.state.leaving) {
+      this.fx.update(this.player, delta, false);
+      return;
+    }
     this.fx.update(this.player, delta);
 
     const isFrozen = this.state.dialogOpen || this.state.finished;
@@ -244,10 +252,13 @@ export class GameScene extends Phaser.Scene {
   // Pisotón: Nacho cae (o esta en el aire) con los pies a la altura de la cabeza del enemigo.
   // Es tolerante a proposito: un pisotón "casi" tiene que contar.
   isStomping(enemy) {
-    const { body } = this.player;
-    const feetAboveHead = body.bottom <= enemy.body.top + 10;
-    const cameFromAbove = body.prev.y + body.height <= enemy.body.top + 8;
-    return body.velocity.y > -30 && (feetAboveHead || cameFromAbove);
+    const a = this.player.body, b = enemy.body;
+    const previousGap = a.prev.y + a.height - b.prev.y;
+    const currentGap = a.bottom - b.top;
+    const relativeFall = (a.position.y - a.prev.y) - (b.position.y - b.prev.y);
+    const horizontalOverlap = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+    return horizontalOverlap > 0 && previousGap <= 4 && currentGap >= 0 &&
+      (relativeFall > 0.01 || a.velocity.y - b.velocity.y > 8) && a.velocity.y >= 0;
   }
 
   onEnemyTouch(enemy) {
@@ -255,7 +266,9 @@ export class GameScene extends Phaser.Scene {
     if (enemy.stompable !== false && this.isStomping(enemy)) {
       this.fx.burst(enemy.x, enemy.y, 10);
       enemy.squash();
+      this.player.body.reset(this.player.x, this.player.y - Math.max(0, this.player.body.bottom - enemy.body.top) - 1);
       this.player.bounce();
+      this.player.invulnerableUntil = Math.max(this.player.invulnerableUntil, this.time.now + 120);
       this.sfx.play('stomp');
       haptics.play('stomp');
     } else {

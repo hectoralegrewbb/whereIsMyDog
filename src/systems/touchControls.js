@@ -2,182 +2,114 @@ import { fontFamily } from '../config/constants.js';
 import { touchState } from './touchState.js';
 import { haptics } from './haptics.js';
 
-const stickZoneRatio = 0.45;
-const stickRadius = 64;
-const stickDeadZone = 14;
-
-// Controles para movil: joystick flotante a la izquierda (aparece donde apoyas el pulgar),
-// boton de salto grande y boton de accion a la derecha. Hace polling de los punteros,
-// asi que soporta multitouch. Cada boton da feedback visual y una vibracion corta.
+// Fixed directional pads: immediate movement, independent pointer IDs and slide between directions.
 export class TouchControls {
   constructor(scene) {
     this.scene = scene;
-    scene.input.addPointer(3);
     this.activeIds = new Set();
-    this.bindPointerTracking();
-
+    this.owners = new Map();
+    const manager = scene.input.manager;
+    if (manager.pointers.length < 5) scene.input.addPointer(5 - manager.pointers.length);
     const { width, height } = scene.scale;
-    this.stickHome = { x: 120, y: height - 110 };
-    this.stickPointerId = null;
-    this.stickOrigin = { ...this.stickHome };
-
-    this.createStick();
     this.buttons = [
-      { key: 'jump', x: width - 100, y: height - 108, radius: 70, label: 'SALTO' },
-      { key: 'action', x: width - 258, y: height - 70, radius: 48, label: 'HABLAR' },
-    ].map((button) => this.createButton(button));
+      { key: 'left', x: 92, y: height - 92, radius: 78, label: '<' },
+      { key: 'right', x: 258, y: height - 92, radius: 78, label: '>' },
+      { key: 'action', x: width - 264, y: height - 84, radius: 68, label: 'ACCION' },
+      { key: 'jump', x: width - 94, y: height - 104, radius: 84, label: 'SALTO' },
+    ].map(b => this.createButton(b));
     this.createHapticsToggle(width, height);
+    this.bindPointerTracking();
   }
 
-  // Rastrea los toques por eventos (no solo por `isDown`): si el sistema cancela un toque
-  // (gesto de borde, cambio de app) los controles se sueltan en vez de quedarse trabados.
   bindPointerTracking() {
-    const { input } = this.scene;
-    input.on('pointerdown', (pointer) => this.activeIds.add(pointer.id));
-    input.on('pointerup', (pointer) => this.activeIds.delete(pointer.id));
-    input.on('pointerupoutside', (pointer) => this.activeIds.delete(pointer.id));
-    input.on('gameout', () => this.releaseAll());
-
-    const releaseIfNoTouches = (event) => {
-      if (!event.touches || event.touches.length === 0) this.releaseAll();
+    const input = this.scene.input;
+    const down = p => {
+      const b = this.nearestButton(p);
+      if (!b || (touchState.locked && (b.key === 'left' || b.key === 'right'))) return;
+      this.activeIds.add(p.id);
+      this.owners.set(p.id, ['left','right'].includes(b.key) ? 'move' : b.key);
+      this.update();
     };
-    this.nativeListeners = [
-      ['touchend', releaseIfNoTouches],
-      ['touchcancel', () => this.releaseAll()],
-      ['blur', () => this.releaseAll()],
-    ];
-    this.nativeListeners.forEach(([name, handler]) => window.addEventListener(name, handler, { passive: true }));
-    this.scene.events.once('shutdown', () => this.destroyListeners());
+    const up = p => { this.activeIds.delete(p.id); this.owners.delete(p.id); this.update(); };
+    const move = () => this.update();
+    const clear = () => this.releaseAll();
+    this.inputListeners = [['pointerdown',down],['pointerup',up],['pointerupoutside',up],['pointermove',move],['gameout',clear]];
+    this.inputListeners.forEach(([event,fn]) => input.on(event,fn));
+    this.nativeListeners = [['touchcancel',clear],['blur',clear],['pagehide',clear]];
+    this.nativeListeners.forEach(([event,fn]) => window.addEventListener(event,fn,{passive:true}));
+    this.visibilityHandler = () => { if (document.hidden) clear(); };
+    document.addEventListener('visibilitychange',this.visibilityHandler);
+    this.scene.events.once('shutdown',()=>this.destroyListeners());
   }
 
   destroyListeners() {
-    this.nativeListeners.forEach(([name, handler]) => window.removeEventListener(name, handler));
+    this.releaseAll();
+    this.inputListeners.forEach(([event,fn]) => this.scene.input.off(event,fn));
+    this.nativeListeners.forEach(([event,fn]) => window.removeEventListener(event,fn));
+    document.removeEventListener('visibilitychange',this.visibilityHandler);
   }
 
   releaseAll() {
-    this.activeIds.clear();
-    this.stickPointerId = null;
-    touchState.left = false;
-    touchState.right = false;
-    touchState.jump = false;
-    touchState.action = false;
-  }
-
-  createStick() {
-    this.stickBase = this.scene.add
-      .circle(this.stickHome.x, this.stickHome.y, stickRadius, 0xffffff, 0.06)
-      .setStrokeStyle(3, 0xffffff, 0.4)
-      .setDepth(20);
-    this.stickKnob = this.scene.add
-      .circle(this.stickHome.x, this.stickHome.y, 28, 0xffffff, 0.25)
-      .setStrokeStyle(3, 0xffffff, 0.7)
-      .setDepth(21);
+    this.activeIds.clear(); this.owners.clear();
+    this.buttons.forEach(b => this.updateButton(b,false));
   }
 
   createButton(button) {
-    const circle = this.scene.add
-      .circle(button.x, button.y, button.radius, 0xffffff, 0.08)
-      .setStrokeStyle(3, 0xffffff, 0.6)
-      .setDepth(20);
-    const label = this.scene.add
-      .text(button.x, button.y, button.label, { fontFamily, fontSize: '12px', color: '#ffffff' })
-      .setOrigin(0.5)
-      .setAlpha(0.8)
-      .setDepth(21);
-    return { ...button, circle, label, wasPressed: false };
+    const circle = this.scene.add.circle(button.x,button.y,button.radius,0xffffff,.14)
+      .setStrokeStyle(3,0xffffff,.85).setDepth(20);
+    const label = this.scene.add.text(button.x,button.y,button.label,{
+      fontFamily,fontSize: ['left','right'].includes(button.key)?'36px':'14px',color:'#ffffff'
+    }).setOrigin(.5).setDepth(21);
+    return {...button,circle,label,wasPressed:false};
   }
 
-  createHapticsToggle(width, height) {
+  createHapticsToggle(width,height) {
     this.hapticsText = null;
     if (!haptics.isSupported()) return;
-    this.hapticsText = this.scene.add
-      .text(width / 2, height - 22, '', { fontFamily, fontSize: '10px', color: '#ffffff' })
-      .setOrigin(0.5)
-      .setAlpha(0.6)
-      .setDepth(21)
-      .setPadding(16, 8)
-      .setInteractive();
+    this.hapticsText = this.scene.add.text(width/2,height-22,'',{
+      fontFamily,fontSize:'10px',color:'#ffffff'
+    }).setOrigin(.5).setDepth(21).setPadding(12,8).setInteractive();
     this.refreshHapticsLabel();
-    this.hapticsText.on('pointerdown', () => {
-      haptics.toggle();
-      this.refreshHapticsLabel();
-    });
+    this.hapticsText.on('pointerdown',()=>{haptics.toggle();this.refreshHapticsLabel();});
   }
 
   refreshHapticsLabel() {
-    this.hapticsText.setText(haptics.enabled ? 'VIBRACION: SI' : 'VIBRACION: NO');
+    this.hapticsText.setText(haptics.enabled?'VIBRACION: SI':'VIBRACION: NO');
   }
 
-  updateStick(downPointers) {
-    const { width } = this.scene.scale;
-    let stick = downPointers.find((pointer) => pointer.id === this.stickPointerId);
-
-    if (!stick || touchState.locked) {
-      this.stickPointerId = null;
-      stick = touchState.locked
-        ? null
-        : downPointers.find((pointer) => pointer.downX < width * stickZoneRatio && pointer.id !== this.stickPointerId);
-      if (stick) {
-        this.stickPointerId = stick.id;
-        this.stickOrigin = { x: stick.downX, y: stick.downY };
-        haptics.play('tap');
-      }
+  nearestButton(pointer, allowed = this.buttons) {
+    let best = null, min = Infinity;
+    for (const b of allowed) {
+      const d = Math.hypot(pointer.x-b.x,pointer.y-b.y);
+      if (d <= b.radius*1.15 && d < min) {best=b;min=d;}
     }
-
-    if (!stick) {
-      touchState.left = false;
-      touchState.right = false;
-      this.stickOrigin = { ...this.stickHome };
-      this.drawStick(0, 0, false);
-      return;
-    }
-
-    const dx = stick.x - this.stickOrigin.x;
-    const dy = stick.y - this.stickOrigin.y;
-    touchState.left = dx < -stickDeadZone;
-    touchState.right = dx > stickDeadZone;
-    this.drawStick(dx, dy, true);
-  }
-
-  drawStick(dx, dy, isActive) {
-    const distance = Math.hypot(dx, dy);
-    const scale = distance > stickRadius ? stickRadius / distance : 1;
-    this.stickBase.setPosition(this.stickOrigin.x, this.stickOrigin.y).setFillStyle(0xffffff, isActive ? 0.14 : 0.06);
-    this.stickKnob
-      .setPosition(this.stickOrigin.x + dx * scale, this.stickOrigin.y + dy * scale)
-      .setFillStyle(0xffffff, isActive ? 0.5 : 0.25);
-  }
-
-  // Cada dedo cuenta para un solo boton (el mas cercano), asi no se apretan dos a la vez.
-  nearestButton(pointer) {
-    let best = null;
-    let bestDistance = Infinity;
-    this.buttons.forEach((button) => {
-      const distance = Phaser.Math.Distance.Between(pointer.x, pointer.y, button.x, button.y);
-      if (distance <= button.radius * 1.15 && distance < bestDistance) {
-        best = button;
-        bestDistance = distance;
-      }
-    });
     return best;
   }
 
   update() {
-    const downPointers = this.scene.input.manager.pointers.filter(
-      (pointer) => pointer.isDown && this.activeIds.has(pointer.id),
-    );
-    this.updateStick(downPointers);
-    const freePointers = downPointers.filter((pointer) => pointer.id !== this.stickPointerId);
-    const pressedKeys = new Set(freePointers.map((pointer) => this.nearestButton(pointer)?.key));
-    this.buttons.forEach((button) => this.updateButton(button, pressedKeys.has(button.key)));
+    const pressed = new Set();
+    for (const pointer of this.scene.input.manager.pointers) {
+      if (!this.activeIds.has(pointer.id)) continue;
+      if (!pointer.isDown) {this.activeIds.delete(pointer.id);this.owners.delete(pointer.id);continue;}
+      const owner = this.owners.get(pointer.id);
+      if (owner === 'move') {
+        if (touchState.locked) continue;
+        const left = this.buttons[0], right = this.buttons[1];
+        // Keep the direction captured while sliding within the lower-left pad.
+        if (pointer.y >= this.scene.scale.height-240 && pointer.x >= -30 && pointer.x <= right.x+right.radius*1.25)
+          pressed.add(pointer.x < (left.x+right.x)/2 ? 'left':'right');
+      } else if (owner) {
+        const b = this.buttons.find(b=>b.key===owner);
+        if (b && Math.hypot(pointer.x-b.x,pointer.y-b.y)<=b.radius*1.35) pressed.add(owner);
+      }
+    }
+    this.buttons.forEach(b=>this.updateButton(b,pressed.has(b.key)));
   }
 
-  updateButton(button, isPressed) {
-    // Los botones tambien funcionan con un dialogo abierto: sirven para avanzar el texto.
-    if (isPressed && !button.wasPressed) haptics.play('tap');
-    button.wasPressed = isPressed;
-    touchState[button.key] = isPressed;
-    button.circle.setFillStyle(0xffffff, isPressed ? 0.4 : 0.08).setScale(isPressed ? 0.92 : 1);
-    button.label.setScale(isPressed ? 0.92 : 1).setAlpha(isPressed ? 1 : 0.8);
+  updateButton(button,isPressed) {
+    if (isPressed&&!button.wasPressed) haptics.play('tap');
+    button.wasPressed=isPressed;touchState[button.key]=isPressed;
+    button.circle.setFillStyle(0xffffff,isPressed ? .45 : .14);
+    button.label.setAlpha(isPressed?1:.9);
   }
 }
