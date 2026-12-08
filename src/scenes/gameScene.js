@@ -46,7 +46,11 @@ export class GameScene extends Phaser.Scene {
     this.fx = new PixelEffects(this);
     this.setupCollisions();
     this.setupCamera();
-    this.player.on('jumped', () => { this.sfx.play('jump'); this.fx.burst(this.player.x, this.player.y + 6, 7); });
+    this.createParallax();
+    this.player.on('jumped', () => {
+      this.sfx.play('jump');
+      this.fx.burstDir(this.player.x, this.player.y + 8, 8, Math.PI / 2 + 0.3, 1.4);
+    });
 
     const onUiReady = () => this.pushHud();
     this.game.events.on(events.uiReady, onUiReady);
@@ -56,6 +60,39 @@ export class GameScene extends Phaser.Scene {
     });
     this.scene.launch('ui');
     this.time.delayedCall(500, () => this.openDialogue(levelIntros[this.levelId]));
+  }
+
+  createParallax() {
+    const cam = this.cameras.main;
+    // Capas de parallax usando tiles existentes del Kenney pack (1-bit friendly)
+    this.bgFar = this.add.tileSprite(0, 20, cam.width, cam.height, 'tiles', tileIds.decor.k)
+      .setOrigin(0)
+      .setScrollFactor(0)
+      .setAlpha(0.22)
+      .setDepth(-12)
+      .setTint(0xaaaaaa);
+
+    this.bgMid = this.add.tileSprite(0, 60, cam.width, cam.height, 'tiles', tileIds.decor.T)
+      .setOrigin(0)
+      .setScrollFactor(0)
+      .setAlpha(0.38)
+      .setDepth(-10)
+      .setTint(0x888888);
+
+    this.bgNear = this.add.tileSprite(0, 110, cam.width, cam.height, 'tiles', tileIds.decor.g)
+      .setOrigin(0)
+      .setScrollFactor(0)
+      .setAlpha(0.55)
+      .setDepth(-8)
+      .setTint(0x666666);
+  }
+
+  updateParallax() {
+    if (!this.bgFar) return;
+    const scrollX = this.cameras.main.scrollX;
+    this.bgFar.tilePositionX = scrollX * 0.12;
+    this.bgMid.tilePositionX = scrollX * 0.32;
+    this.bgNear.tilePositionX = scrollX * 0.58;
   }
 
   setupCollisions() {
@@ -113,12 +150,14 @@ export class GameScene extends Phaser.Scene {
     camera.setBackgroundColor(colors.background);
     camera.setZoom(worldZoom);
     camera.setBounds(0, 0, this.world.pixelWidth, this.world.pixelHeight);
-    camera.startFollow(this.player, true, 0.15, 0.15);
+    camera.startFollow(this.player, true, 0.12, 0.12);
     camera.fadeIn(400);
   }
 
   update(time, delta) {
     const input = this.inputController.read();
+
+    this.updateParallax();
 
     if (this.state.dialogOpen) {
       this.fx.update(this.player, delta, false);
@@ -208,7 +247,7 @@ export class GameScene extends Phaser.Scene {
 
   collectKey(key) {
     if (!key.active) return;
-    this.fx.burst(key.x, key.y, 14);
+    this.fx.burst(key.x, key.y, 16, 0xffffaa);
     key.destroy();
     this.world.puzzle.hasKey = true;
     this.sfx.play('bone');
@@ -229,7 +268,7 @@ export class GameScene extends Phaser.Scene {
 
   collectBone(bone) {
     if (!bone.active) return;
-    this.fx.burst(bone.x, bone.y, 12);
+    this.fx.burst(bone.x, bone.y, 14, 0xffffff);
     bone.destroy();
     runState.bones += 1;
     this.sfx.play('bone');
@@ -241,7 +280,7 @@ export class GameScene extends Phaser.Scene {
   activateCheckpoint(flag) {
     if (flag.isActive) return;
     flag.isActive = true;
-    this.fx.burst(flag.x, flag.y, 16);
+    this.fx.burst(flag.x, flag.y, 18);
     flag.setFrame(tileIds.checkpointOn);
     this.respawnPoint = { x: flag.x, y: flag.y };
     this.sfx.play('checkpoint');
@@ -264,13 +303,14 @@ export class GameScene extends Phaser.Scene {
   onEnemyTouch(enemy) {
     if (enemy.isSquashed || this.player.isDead) return;
     if (enemy.stompable !== false && this.isStomping(enemy)) {
-      this.fx.burst(enemy.x, enemy.y, 10);
+      this.fx.burst(enemy.x, enemy.y, 14, 0xff5e4d);
       enemy.squash();
       this.player.body.reset(this.player.x, this.player.y - Math.max(0, this.player.body.bottom - enemy.body.top) - 1);
       this.player.bounce();
       this.player.invulnerableUntil = Math.max(this.player.invulnerableUntil, this.time.now + 120);
       this.sfx.play('stomp');
       haptics.play('stomp');
+      if (!this.fx.reduced) this.cameras.main.shake(90, 0.0045);
     } else {
       this.killPlayer('enemy');
     }
@@ -281,11 +321,11 @@ export class GameScene extends Phaser.Scene {
     // Tras reaparecer hay unos instantes de gracia (menos para las caidas al vacio).
     if (cause !== 'fall' && this.player.isInvulnerable(this.time.now)) return;
     runState.deaths += 1;
-    this.fx.burst(this.player.x, this.player.y, 20);
+    this.fx.burst(this.player.x, this.player.y, 24, 0xff5e4d);
     this.player.die();
     this.sfx.play('death');
     haptics.play('death');
-    if (!this.fx.reduced) this.cameras.main.shake(150, 0.006);
+    if (!this.fx.reduced) this.cameras.main.shake(180, 0.008);
     this.toast(deathMilestones[runState.deaths] || pickRandom(deathLines[cause] || deathLines.enemy));
     this.pushHud();
     this.time.delayedCall(gameplay.respawnDelayMs, () => {
@@ -309,7 +349,7 @@ export class GameScene extends Phaser.Scene {
     if (this.state.finished || this.player.isDead) return;
     this.state.finished = true;
     this.world.dog.celebrate();
-    this.fx.burst(this.world.dog.x, this.world.dog.y, 24);
+    this.fx.burst(this.world.dog.x, this.world.dog.y, 28);
     this.openDialogue(endingLines({ rugChecked: runState.rugChecked }), () => {
       this.sfx.play('win');
       haptics.play('win');
