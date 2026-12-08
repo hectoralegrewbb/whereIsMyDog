@@ -8,7 +8,7 @@
 export const levelCloacas = {
   id: 'cloacas',
   name: 'Las cloacas',
-  next: 'fortaleza',
+  next: 'estacion',
   npcKeys: {
     1: 'bicho',
     2: 'sapo',

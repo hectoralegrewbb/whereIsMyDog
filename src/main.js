@@ -52,7 +52,7 @@ async function startGame() {
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
-      if (Math.abs(computeWidth() - gameWidth) > 120) window.location.reload();
+      game.scale.refresh();
     }, 400);
   });
 }

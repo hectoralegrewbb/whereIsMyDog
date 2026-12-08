@@ -9,6 +9,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create() {
+    this.hasStarted = false;
     const { width, height } = this.scale;
     const centerX = width / 2;
     this.cameras.main.setBackgroundColor(colors.background);

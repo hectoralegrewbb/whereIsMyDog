@@ -15,6 +15,7 @@ import { InteractionSystem } from '../systems/interactionSystem.js';
 import { buildWorld } from '../systems/worldFactory.js';
 import { Sfx } from '../systems/sfx.js';
 import { runState } from '../systems/runState.js';
+import { PixelEffects } from '../systems/pixelEffects.js';
 import { haptics } from '../systems/haptics.js';
 
 const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
@@ -42,9 +43,10 @@ export class GameScene extends Phaser.Scene {
     this.respawnPoint = { ...this.world.spawn };
     this.interaction = new InteractionSystem(this.world.npcs);
 
+    this.fx = new PixelEffects(this);
     this.setupCollisions();
     this.setupCamera();
-    this.player.on('jumped', () => this.sfx.play('jump'));
+    this.player.on('jumped', () => { this.sfx.play('jump'); this.fx.burst(this.player.x, this.player.y + 6, 7); });
 
     const onUiReady = () => this.pushHud();
     this.game.events.on(events.uiReady, onUiReady);
@@ -116,7 +118,10 @@ export class GameScene extends Phaser.Scene {
 
     if (this.state.dialogOpen) {
       if (input.actionPressed || input.jumpPressed) this.game.events.emit(events.dialogAdvance);
+      return;
     }
+    if (this.state.finished || this.state.leaving) return;
+    this.fx.update(this.player, delta);
 
     const isFrozen = this.state.dialogOpen || this.state.finished;
     this.player.isFrozen = isFrozen;
@@ -131,6 +136,7 @@ export class GameScene extends Phaser.Scene {
     crates.forEach((crate) => crate.update(this.world.pixelHeight));
     this.world.puzzle.update(this.player, crates);
     this.checkExit(input, isFrozen);
+    if (this.state.dialogOpen || this.state.leaving) return;
 
     const nearestNpc = this.interaction.update(this.player, !isFrozen);
     if (nearestNpc && !isFrozen && input.actionPressed) this.talkTo(nearestNpc);
@@ -142,7 +148,9 @@ export class GameScene extends Phaser.Scene {
   // --- Dialogos ---
 
   openDialogue(lines, onDone) {
+    if (!lines || this.state.dialogOpen) return;
     this.state.dialogOpen = true;
+    this.physics.world.pause();
     const playerScreenY = (this.player.y - this.cameras.main.worldView.y) * worldZoom;
     const anchor = playerScreenY > this.scale.height / 2 ? 'top' : 'bottom';
     this.game.events.emit(
@@ -150,6 +158,7 @@ export class GameScene extends Phaser.Scene {
       lines,
       () => {
         this.state.dialogOpen = false;
+        if (!this.state.finished) this.physics.world.resume();
         if (onDone) onDone();
       },
       anchor,
@@ -175,6 +184,7 @@ export class GameScene extends Phaser.Scene {
     const nextId = this.levelData.next;
     if (!nextId || this.state.leaving) return;
     this.state.leaving = true;
+    this.physics.world.pause();
     this.cameras.main.fadeOut(500);
     this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('game', { levelId: nextId }));
   }
@@ -189,6 +199,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   collectKey(key) {
+    if (!key.active) return;
+    this.fx.burst(key.x, key.y, 14);
     key.destroy();
     this.world.puzzle.hasKey = true;
     this.sfx.play('bone');
@@ -208,6 +220,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   collectBone(bone) {
+    if (!bone.active) return;
+    this.fx.burst(bone.x, bone.y, 12);
     bone.destroy();
     runState.bones += 1;
     this.sfx.play('bone');
@@ -219,6 +233,7 @@ export class GameScene extends Phaser.Scene {
   activateCheckpoint(flag) {
     if (flag.isActive) return;
     flag.isActive = true;
+    this.fx.burst(flag.x, flag.y, 16);
     flag.setFrame(tileIds.checkpointOn);
     this.respawnPoint = { x: flag.x, y: flag.y };
     this.sfx.play('checkpoint');
@@ -238,6 +253,7 @@ export class GameScene extends Phaser.Scene {
   onEnemyTouch(enemy) {
     if (enemy.isSquashed || this.player.isDead) return;
     if (enemy.stompable !== false && this.isStomping(enemy)) {
+      this.fx.burst(enemy.x, enemy.y, 10);
       enemy.squash();
       this.player.bounce();
       this.sfx.play('stomp');
@@ -248,14 +264,15 @@ export class GameScene extends Phaser.Scene {
   }
 
   killPlayer(cause) {
-    if (this.player.isDead || this.state.finished) return;
+    if (this.player.isDead || this.state.finished || this.state.dialogOpen || this.state.leaving) return;
     // Tras reaparecer hay unos instantes de gracia (menos para las caidas al vacio).
     if (cause !== 'fall' && this.player.isInvulnerable(this.time.now)) return;
     runState.deaths += 1;
+    this.fx.burst(this.player.x, this.player.y, 20);
     this.player.die();
     this.sfx.play('death');
     haptics.play('death');
-    this.cameras.main.shake(180, 0.012);
+    if (!this.fx.reduced) this.cameras.main.shake(150, 0.006);
     this.toast(deathMilestones[runState.deaths] || pickRandom(deathLines[cause] || deathLines.enemy));
     this.pushHud();
     this.time.delayedCall(gameplay.respawnDelayMs, () => {
@@ -279,6 +296,7 @@ export class GameScene extends Phaser.Scene {
     if (this.state.finished || this.player.isDead) return;
     this.state.finished = true;
     this.world.dog.celebrate();
+    this.fx.burst(this.world.dog.x, this.world.dog.y, 24);
     this.openDialogue(endingLines({ rugChecked: runState.rugChecked }), () => {
       this.sfx.play('win');
       haptics.play('win');

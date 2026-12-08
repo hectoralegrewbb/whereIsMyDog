@@ -50,6 +50,11 @@ export class PuzzleSystem {
     const group = this.plates.filter((p) => p.group === gate.group);
     const shouldOpen = group.length > 0 && group.every((p) => p.pressed);
     if (shouldOpen === gate.isOpen) return;
+    if (!shouldOpen) {
+      const area = gate.sprite.getBounds();
+      const blocked = [this.scene.player, ...this.scene.world.crates.getChildren()].some(c => c.body?.enable && c.body.right > area.left && c.body.left < area.right && c.body.bottom > area.top && c.body.top < area.bottom);
+      if (blocked) return;
+    }
     gate.isOpen = shouldOpen;
     gate.sprite.body.enable = !shouldOpen;
     gate.sprite.setAlpha(shouldOpen ? 0.18 : 1);

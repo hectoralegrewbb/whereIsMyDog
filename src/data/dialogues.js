@@ -37,6 +37,11 @@ export const levelIntros = {
     v('Las cloacas. Olor a historia, a humedad y a decisiones que alguien tomó mal.'),
     v('Acá abajo los problemas se resuelven empujando. No es una metáfora. Bueno, un poco sí.'),
   ],
+  estacion: [v('La estación está clausurada. El último tren salió antes que el sentido común.'), n('Hay un registro de pasajeros. Uno figura como prioritario. Chorizo, ¿sos vos?')],
+  mercado: [v('El mercado de lo incautado. Hoy hay oferta de almohadones y cero explicaciones.'), n('¡Es su marca de comida!')],
+  archivo: [v('El archivo municipal. Si querés perder un documento, este es el lugar.'), n('Informe del espía: ...es el rey. Falta el resto de la frase.')],
+  central: [v('La central de servicios. Dos circuitos y ningún electricista a la vista.'), n('Están preparando una audiencia. Tengo que llegar.')],
+  patio: [v('El patio del protocolo. Ensayan reverencias hasta para abrir una puerta.'), n('¡Ese ladrido lo conozco!')],
   fortaleza: [
     v('La fortaleza del Rey del Mundo. Torres, cañones y un buzón de sugerencias sin abrir.'),
     v('Se escucha un ladrido a lo lejos. Está contento. Eso es lo que más preocupa.'),
@@ -54,8 +59,8 @@ export const levelOutros = {
     n('Chorizo, aguantá. Ya voy.'),
   ],
   cloacas: [
-    v('La cerradura cedió con un suspiro de resignación. Del otro lado se veían torres, banderas y mucho cartón.'),
-    n('Eso tiene pinta de fortaleza.'),
+    v('La cerradura cedió con un suspiro de resignación. Del otro lado había una estación abandonada y un registro de pasajeros.'),
+    n('Eso tiene pinta de otra pista.'),
     v('Y de mala decoración. Pasá.'),
   ],
 };
@@ -109,8 +114,8 @@ export const npcDialogues = {
     { who: 'Eduardo', text: 'Tengo muchas ramas y ningún pájaro se quiere quedar a dormir.' },
     { who: 'Eduardo', text: 'Tu perro me regó sin permiso. Dijo que era un homenaje a la naturaleza.' },
     n('Perdón por Chorizo. Es muy espontáneo.'),
-    { who: 'Eduardo', text: 'Desde acá arriba veo todo el barrio. Lo cruzaron en una silla, con una corona de cartón. Y se fueron por la obra.' },
-    n('¿Una corona?'),
+    { who: 'Eduardo', text: 'Desde acá arriba veo todo el barrio. Lo cruzaron en una silla, tapado con una manta. Y se fueron por la obra.' },
+    n('¿Una manta?'),
     { who: 'Eduardo', text: 'Capaz lo soñé. Hace años que no duermo. Pero la escalera de incendios de allá te lleva a la obra, eso sí es real.' },
   ],
   hamburguesa: [
@@ -126,7 +131,7 @@ export const npcDialogues = {
     { who: 'Marta', text: 'Casco puesto, chaleco puesto, ganas de vivir: ninguna. Soy la capataz.' },
     { who: 'Marta', text: 'Atiendo en la entrada de la obra porque nadie entra sin firmarme el libro. Ni el perro, y eso que lo intentó.' },
     n('¿Vio a un perro?'),
-    { who: 'Marta', text: 'Pasó con una comitiva. Cargaban una silla y gritaban "paso al Rey". Tuvieron que subir por el montacargas, el de atrás.' },
+    { who: 'Marta', text: 'Pasó con una comitiva. Cargaban una silla y gritaban "paso, prioritario". Tuvieron que subir por el montacargas, el de atrás.' },
     { who: 'Marta', text: 'Ojo con las cargas del cielo. Se caen solas. Cosas de la gravedad, que también tiene sus días.' },
   ],
   fantasma: [
