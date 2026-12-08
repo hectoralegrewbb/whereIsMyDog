@@ -17,13 +17,9 @@ const v = (text) => ({ who: names.narrator, text });
 
 // Se abre al empezar cada nivel
 export const levelIntros = {
-  house: [
-    n('¡Chorizo! ¡Te traje la comida cara!'),
-    v('Ni un ladrido. Probá debajo de la alfombra. Ahí viven los perros, es sabido.'),
-  ],
+  house: null,
   barrio: [
-    v('Afuera esperaba la ciudad: acogedora, vibrante y con más pinchos por metro cuadrado que cualquier otra.'),
-    v('Un consejo gratis: los pinchos pinchan. La ciudad no te lo va a avisar.'),
+    v('Las huellas llegan hasta el puesto de hongos. El puesto está abierto. Milagro de la humedad.'),
   ],
   obra: [
     v('La obra. Un lugar donde todo está a medio hacer, incluidos los obreros.'),
@@ -31,7 +27,7 @@ export const levelIntros = {
   ],
   cloacas: [
     v('Las cloacas. Olor a historia, a humedad y a decisiones que alguien tomó mal.'),
-    v('Acá abajo los problemas se resuelven empujando. No es una metáfora. Bueno, un poco sí.'),
+    n('La tubería baja hacia la estación. Voy a seguirla.'),
   ],
   estacion: [v('La estación está clausurada. El último tren salió antes que el sentido común.'), n('Hay un registro de pasajeros. Uno figura como prioritario. Chorizo, ¿sos vos?')],
   mercado: [v('El mercado de lo incautado. Hoy hay oferta de almohadones y cero explicaciones.'), n('¡Es su marca de comida!')],
@@ -47,7 +43,7 @@ export const levelIntros = {
 // Se abre al usar la salida de cada nivel
 export const levelOutros = {
   barrio: [
-    v('Nacho subió por la escalera de incendios. Cada escalón crujía. Dos de ellos, además, insultaban.'),
+    v('La puerta del rellano daba a la obra. Alguien había barrido las huellas. Qué manía de trabajar.'),
     n('Por acá se fueron, seguro.'),
   ],
   obra: [
@@ -67,8 +63,7 @@ export const npcDialogues = {
       return [
         v('Nacho levantó la alfombra con muchísima esperanza.'),
         v('Debajo había polvo, una moneda de dos pesos y un cuarto de fideo. Ningún perro.'),
-        n('¡Vos me dijiste que mirara ahí!'),
-        v('Y vos me hiciste caso. Por lo visto alguien no entiende el sarcasmo.'),
+        n('Un cuarto de fideo. Al menos alguien cenó.'),
       ];
     }
     if (visits === 1) {
@@ -80,7 +75,7 @@ export const npcDialogues = {
   puerta: ({ rugChecked }) => [
     rugChecked
       ? v('Nacho abrió la puerta con un cuarto de fideo pegado en la mano.')
-      : v('Nacho abrió la puerta. La alfombra se quedó con sus secretos.'),
+      : n('¡Chorizo! Te traje la comida. ¿Dónde te metiste?'),
     n('¡Huellas! Van para el puesto de hongos. Chorizo, allá voy.'),
   ],
 
@@ -147,10 +142,7 @@ export const npcDialogues = {
     { who: 'Roberto', text: 'No sé. A mí no me cuentan nada, soy un bichito. Pero me dijeron que si algo pesa, se empuja.' },
   ],
   sapo: [
-    { who: 'Sapo', text: 'Croac. Soy el sapo del acertijo. No, no tengo acertijo. Tengo un consejo.' },
-    { who: 'Sapo', text: 'Las placas del piso se aprietan con peso. Las cajas pesan. Nacho también, pero más gracioso.' },
-    { who: 'Sapo', text: 'Si trabás una caja, hay una solución clásica: morir. Es el botón de reinicio de la vida.' },
-    { who: 'Sapo', text: 'Y si ves una llave arriba de todo: una caja es una escalera con ínfulas.' },
+    { who: 'Sapo', text: 'La llave de la reja está en la repisa. Yo llego de un salto, pero tengo formación en sapo.' },
   ],
 
   // --- La fortaleza ---
