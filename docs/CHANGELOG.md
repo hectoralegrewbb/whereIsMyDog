@@ -1,5 +1,9 @@
 # Changelog
 
+## Crate clearance hotfix (2026-12-08)
+- Center the crate collision body at 12x16 px (2 px horizontal inset per side) to allow entry into 16 px recessed pressure-plate slots without changing the sprite, drag, maximum speed or reset behavior.
+- Verified constructor, geometric clearance, plate overlap and reset in a Node mock; pending actual Phaser playtest on desktop and Android.
+
 ## Campaign and pixel feedback (experimental)
 - Fix title restart, dialogue input consumption, crate group defaults and resize reload.
 - Pause Arcade physics during conversations; avoid gate closing on player/crates.
