@@ -4,8 +4,10 @@ import { levelObra } from './levelObra.js';
 import { levelCloacas } from './levelCloacas.js';
 import { levelFortaleza } from './levelFortaleza.js';
 
+import { extraLevels } from './extraLevels.js';
+
 // Registro de niveles por id. Cada nivel indica cual sigue en `next`.
-const levelList = [levelHouse, levelOne, levelObra, levelCloacas, levelFortaleza];
+const levelList = [levelHouse, levelOne, levelObra, levelCloacas, ...extraLevels, levelFortaleza];
 
 export const levels = Object.fromEntries(levelList.map((level) => [level.id, level]));
 

@@ -38,7 +38,7 @@ export function buildWorld(scene, levelData) {
     traps: scene.physics.add.group({ allowGravity: false }),
     projectiles: scene.physics.add.group({ allowGravity: false }),
     shooters: [],
-    crates: scene.physics.add.group(),
+    crates: scene.physics.add.group({ dragX: 900, maxVelocityX: 100, maxVelocityY: 400 }),
     gates: scene.physics.add.staticGroup(),
     exits: scene.physics.add.staticGroup(),
     keys: scene.physics.add.staticGroup(),
