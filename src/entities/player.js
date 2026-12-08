@@ -20,6 +20,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.jumpBufferedAt = -Infinity;
     this.isDead = false;
     this.isFrozen = false;
+    this.moveIntent = 0;
+    this.pushing = false;
     this.invulnerableUntil = 0;
   }
 
@@ -27,9 +29,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (this.isDead) return;
     const { moveX, jumpPressed, jumpReleased } = this.isFrozen ? neutralInput : input;
 
+    this.moveIntent = moveX;
     this.applyHorizontal(moveX);
     this.applyJump(time, jumpPressed, jumpReleased);
     this.applyVisuals(moveX);
+    this.pushing = false;
   }
 
   applyHorizontal(moveX) {
@@ -38,7 +42,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   }
 
   applyJump(time, jumpPressed, jumpReleased) {
-    if (this.body.blocked.down) this.lastGroundedAt = time;
+    if (this.body.blocked.down || this.body.touching.down) this.lastGroundedAt = time;
     if (jumpPressed) this.jumpBufferedAt = time;
 
     const canCoyote = time - this.lastGroundedAt <= physics.coyoteMs;
@@ -58,14 +62,18 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   }
 
   applyVisuals(moveX) {
-    if (!this.body.blocked.down) {
+    if (!(this.body.blocked.down || this.body.touching.down)) {
       this.anims.stop();
       this.setTexture('nachoJump');
+    } else if (this.pushing && moveX !== 0) {
+      this.anims.stop();
+      this.setTexture('nachoPush');
     } else if (moveX !== 0 && Math.abs(this.body.velocity.x) > 10) {
       this.anims.play('nachoWalk', true);
     } else {
       this.anims.stop();
-      this.setTexture('nachoIdle');
+      const blink = this.scene.time.now % 3400 > 3280;
+      this.setTexture(blink ? 'nachoBlink' : 'nachoIdle');
     }
   }
 
@@ -81,6 +89,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
   die() {
     this.isDead = true;
+    this.moveIntent = 0;
+    this.pushing = false;
     this.body.enable = false;
     this.setVelocity(0, 0);
     this.setAcceleration(0, 0);
@@ -93,6 +103,10 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.setVisible(true);
     this.setTexture('nachoIdle');
     this.isDead = false;
+    this.moveIntent = 0;
+    this.pushing = false;
+    this.lastGroundedAt = -Infinity;
+    this.jumpBufferedAt = -Infinity;
     this.invulnerableUntil = this.scene.time.now + physics.respawnGraceMs;
     this.scene.tweens.add({
       targets: this,

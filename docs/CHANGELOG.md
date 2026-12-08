@@ -7,3 +7,11 @@
 - Extend campaign to ten chapters using existing map grammar. New maps are prototypes, not playtested.
 - Pending: timer and symbol puzzles, independent puzzle IDs, persistent saves, room reset, full responsive HUD, hazard clock synchronization, expanded character frames, sound and full campaign playtest.
 - Third-party uploaded art not integrated pending license review.
+
+## Game feel & physics hotfix
+- Normal Arcade crate separation, full-tile crate hitbox and capped lateral push.
+- Relative descending contact for stomps, stronger rebound and 120 ms grace.
+- Distance-based dust and airborne duration filter; effects age during dialogue and transitions.
+- Fixed direction pads with pointer ownership, slide switching and cleanup on cancellation/blur.
+- Push and blink frames; grounded checks include dynamic bodies.
+- Pending: real device/campaign regression, optional joystick, persistent save, room reset, further animation and puzzle work.

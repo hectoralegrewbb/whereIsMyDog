@@ -24,7 +24,7 @@ export const physics = {
   maxSpeed: 88,
   acceleration: 700,
   drag: 900,
-  stompBounce: -105,
+  stompBounce: -150,
   respawnGraceMs: 1200,
   jumpVelocity: -250,
   jumpCutFactor: 0.5,
