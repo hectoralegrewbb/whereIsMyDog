@@ -5,8 +5,10 @@ export class Crate extends Phaser.Physics.Arcade.Image {
     scene.add.existing(this);
     scene.physics.add.existing(this);
 
-    this.body.setSize(16, 16);
-    this.body.setOffset(0, 0);
+    // El sprite mide 16 px, igual que un hueco de placa. Dejar 2 px
+    // de holgura por lado evita que la caja quede apoyada en los bordes.
+    this.body.setSize(12, 16);
+    this.body.setOffset(2, 0);
     this.body.setDragX(900);
     this.body.setMaxVelocity(52, 400);
     this.setCollideWorldBounds(true);
