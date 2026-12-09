@@ -15,21 +15,23 @@ export const colors = {
 
 export const fontFamily = '"Press Start 2P", monospace';
 
-// Todo lo peligroso (enemigos, pinchos, proyectiles, bloques) se dibuja en este rojo;
-// los personajes y objetos amigables quedan en blanco.
 export const dangerTint = 0xff5e4d;
 
 export const physics = {
-  gravity: 720,
-  maxSpeed: 92,
-  acceleration: 780,
-  drag: 950,
-  stompBounce: -180,
+  gravity: 740,
+  maxSpeed: 96,
+  acceleration: 860,
+  airAcceleration: 640,
+  drag: 1050,
+  airDrag: 280,
+  stompBounce: -195,
   respawnGraceMs: 1200,
-  jumpVelocity: -268,
+  jumpVelocity: -272,
   jumpCutFactor: 0.45,
-  coyoteMs: 105,
-  jumpBufferMs: 120,
+  apexThreshold: 38,       // Velocidad Y cerca de 0 donde se reduce gravedad
+  apexGravityFactor: 0.65, // Flotabilidad extra en la cima del salto
+  coyoteMs: 115,
+  jumpBufferMs: 130,
   maxFallSpeed: 340,
 };
 
@@ -72,7 +74,6 @@ export const events = {
   uiReady: 'ui:ready',
 };
 
-// Indices de tile dentro de assets/tiles/tilemap.png (20x20, 16px, 1px de separacion)
 export const tileIds = {
   groundTop: 116,
   groundFill: 136,
@@ -94,19 +95,18 @@ export const tileIds = {
   lobber: 385,
   exitDefault: 56,
   decor: {
-    f: 17, // flores
-    T: 33, // pino
-    m: 53, // hongo
-    g: 18, // pasto
-    w: 205, // cartel de aviso
-    k: 13, // nube
-    v: 12, // ventana
-    p: 16, // planta
-    l: 35, // lampara
+    f: 17,
+    T: 33,
+    m: 53,
+    g: 18,
+    w: 205,
+    k: 13,
+    v: 12,
+    p: 16,
+    l: 35,
   },
 };
 
-// Apariencia de cada NPC/objeto interactivo. `bob: false` = no flota.
 export const npcVisuals = {
   hongo: { texture: 'tiles', frame: 54 },
   cartel: { texture: 'tiles', frame: 206 },
@@ -122,5 +122,4 @@ export const npcVisuals = {
   puerta: { texture: 'tiles', frame: 56, bob: false },
 };
 
-// Texturas propias usadas como decoracion (caracter del mapa -> textura)
 export const customDecor = { r: 'rug', B: 'bowl' };
