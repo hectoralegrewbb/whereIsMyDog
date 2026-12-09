@@ -17,10 +17,10 @@ import { Sfx } from '../systems/sfx.js';
 import { runState } from '../systems/runState.js';
 import { PixelEffects } from '../systems/pixelEffects.js';
 import { haptics } from '../systems/haptics.js';
+import { touchState } from '../systems/touchState.js';
 
 const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
 
-// Orquesta el nivel: crea el mundo, conecta colisiones y reparte eventos a la UI.
 export class GameScene extends Phaser.Scene {
   constructor() {
     super('game');
@@ -33,6 +33,7 @@ export class GameScene extends Phaser.Scene {
 
   create() {
     this.state = { dialogOpen: false, finished: false, leaving: false };
+    this.resetTouchLocks();
     this.sfx = new Sfx(this);
     this.inputController = new InputController(this);
 
@@ -47,14 +48,21 @@ export class GameScene extends Phaser.Scene {
     this.setupCollisions();
     this.setupCamera();
     this.createParallax();
+
     this.player.on('jumped', () => {
       this.sfx.play('jump');
-      this.fx.burstDir(this.player.x, this.player.y + 8, 8, Math.PI / 2 + 0.3, 1.4);
+      this.fx.burstDir(this.player.x, this.player.y + 7, 7, Math.PI / 2 + 0.3, 1.3);
+    });
+
+    this.player.on('landed', () => {
+      this.sfx.play('land');
+      this.fx.burstDir(this.player.x, this.player.y + 7, 5, -Math.PI / 2, 0.9);
     });
 
     const onUiReady = () => this.pushHud();
     this.game.events.on(events.uiReady, onUiReady);
     this.events.once('shutdown', () => {
+      this.resetTouchLocks();
       this.game.events.off(events.uiReady, onUiReady);
       this.scene.stop('ui');
     });
@@ -62,24 +70,40 @@ export class GameScene extends Phaser.Scene {
     this.time.delayedCall(500, () => this.openDialogue(levelIntros[this.levelId]));
   }
 
+  resetTouchLocks() {
+    touchState.locked = false;
+    touchState.left = false;
+    touchState.right = false;
+    touchState.jump = false;
+    touchState.action = false;
+  }
+
   createParallax() {
     const cam = this.cameras.main;
-    // Capas de parallax usando tiles existentes del Kenney pack (1-bit friendly)
-    this.bgFar = this.add.tileSprite(0, 20, cam.width, cam.height, 'tiles', tileIds.decor.k)
+    // Compensamos worldZoom para que el TileSprite cubra exactamente el viewport real
+    const viewW = Math.ceil(cam.width / worldZoom) + 32;
+    const viewH = Math.ceil(cam.height / worldZoom) + 32;
+    const offsetX = (cam.width - viewW) / 2;
+    const offsetY = (cam.height - viewH) / 2;
+
+    this.bgFar = this.add
+      .tileSprite(offsetX, offsetY + 8, viewW, viewH, 'tiles', tileIds.decor.k)
       .setOrigin(0)
       .setScrollFactor(0)
       .setAlpha(0.22)
       .setDepth(-12)
       .setTint(0xaaaaaa);
 
-    this.bgMid = this.add.tileSprite(0, 60, cam.width, cam.height, 'tiles', tileIds.decor.T)
+    this.bgMid = this.add
+      .tileSprite(offsetX, offsetY + 24, viewW, viewH, 'tiles', tileIds.decor.T)
       .setOrigin(0)
       .setScrollFactor(0)
       .setAlpha(0.38)
       .setDepth(-10)
       .setTint(0x888888);
 
-    this.bgNear = this.add.tileSprite(0, 110, cam.width, cam.height, 'tiles', tileIds.decor.g)
+    this.bgNear = this.add
+      .tileSprite(offsetX, offsetY + 42, viewW, viewH, 'tiles', tileIds.decor.g)
       .setOrigin(0)
       .setScrollFactor(0)
       .setAlpha(0.55)
@@ -110,9 +134,9 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.collider(world.projectiles, world.gates, (bullet) => bullet.destroy());
     this.physics.add.collider(world.projectiles, world.crates, (bullet) => bullet.destroy());
 
-    // Arcade resolves both bodies normally; never toggle pushability inside a process callback.
     this.physics.add.collider(player, world.crates, (hero, crate) => {
-      const a = hero.body, b = crate.body;
+      const a = hero.body;
+      const b = crate.body;
       const lateral = (a.touching.right && b.touching.left) || (a.touching.left && b.touching.right);
       if (!lateral || hero.isDead) return;
       const direction = a.center.x < b.center.x ? 1 : -1;
@@ -122,6 +146,7 @@ export class GameScene extends Phaser.Scene {
       if (!(direction > 0 ? b.blocked.right : b.blocked.left)) b.setVelocityX(direction * speed);
       a.setVelocityX(direction * Math.min(speed, Math.abs(a.velocity.x)));
     });
+
     this.physics.add.collider(player, world.gates);
     this.physics.add.collider(player, world.movers, (_p, platform) => this.carryPlayer(platform));
     this.physics.add.collider(player, world.fallers, (_p, platform) => {
@@ -150,13 +175,12 @@ export class GameScene extends Phaser.Scene {
     camera.setBackgroundColor(colors.background);
     camera.setZoom(worldZoom);
     camera.setBounds(0, 0, this.world.pixelWidth, this.world.pixelHeight);
-    camera.startFollow(this.player, true, 0.12, 0.12);
+    camera.startFollow(this.player, true, 0.14, 0.14);
     camera.fadeIn(400);
   }
 
   update(time, delta) {
     const input = this.inputController.read();
-
     this.updateParallax();
 
     if (this.state.dialogOpen) {
@@ -179,6 +203,7 @@ export class GameScene extends Phaser.Scene {
     this.world.traps.getChildren().forEach((trap) => trap.update(delta));
     this.world.droppers.getChildren().forEach((block) => block.update(this.player));
     this.world.shooters.forEach((shooter) => shooter.update(this.player, delta));
+
     const crates = this.world.crates.getChildren();
     crates.forEach((crate) => crate.update(this.world.pixelHeight));
     this.world.puzzle.update(this.player, crates);
@@ -188,8 +213,7 @@ export class GameScene extends Phaser.Scene {
     const nearestNpc = this.interaction.update(this.player, !isFrozen);
     if (nearestNpc && !isFrozen && input.actionPressed) this.talkTo(nearestNpc);
 
-    const fellOut = this.player.y > this.world.pixelHeight + 32;
-    if (fellOut) this.killPlayer('fall');
+    if (this.player.y > this.world.pixelHeight + 32) this.killPlayer('fall');
   }
 
   // --- Dialogos ---
@@ -221,7 +245,6 @@ export class GameScene extends Phaser.Scene {
     this.openDialogue(lines, () => this.afterTalk(npc));
   }
 
-  // Efectos de historia al terminar de hablar con ciertos objetos
   afterTalk(npc) {
     if (npc.dialogueKey === 'alfombra') runState.rugChecked = true;
     if (npc.dialogueKey === 'puerta') this.leaveLevel();
@@ -238,10 +261,12 @@ export class GameScene extends Phaser.Scene {
 
   // --- Reglas de juego ---
 
-  // Sobre una plataforma movil, Nacho se desplaza con ella.
   carryPlayer(platform) {
     if (this.player.body.touching.down && platform.body.touching.up) {
-      this.player.x += platform.body.deltaX();
+      this.player.body.position.x += platform.body.deltaX();
+      if (platform.body.deltaY() > 0) {
+        this.player.body.position.y += platform.body.deltaY();
+      }
     }
   }
 
@@ -288,16 +313,20 @@ export class GameScene extends Phaser.Scene {
     this.toast(pickRandom(checkpointLines));
   }
 
-  // Pisotón: Nacho cae (o esta en el aire) con los pies a la altura de la cabeza del enemigo.
-  // Es tolerante a proposito: un pisotón "casi" tiene que contar.
   isStomping(enemy) {
-    const a = this.player.body, b = enemy.body;
+    const a = this.player.body;
+    const b = enemy.body;
     const previousGap = a.prev.y + a.height - b.prev.y;
     const currentGap = a.bottom - b.top;
-    const relativeFall = (a.position.y - a.prev.y) - (b.position.y - b.prev.y);
+    const relativeFall = a.position.y - a.prev.y - (b.position.y - b.prev.y);
     const horizontalOverlap = Math.min(a.right, b.right) - Math.max(a.left, b.left);
-    return horizontalOverlap > 0 && previousGap <= 4 && currentGap >= 0 &&
-      (relativeFall > 0.01 || a.velocity.y - b.velocity.y > 8) && a.velocity.y >= 0;
+    return (
+      horizontalOverlap > 0 &&
+      previousGap <= 5 &&
+      currentGap >= -1 &&
+      (relativeFall > 0.01 || a.velocity.y - b.velocity.y > 6) &&
+      a.velocity.y >= 0
+    );
   }
 
   onEnemyTouch(enemy) {
@@ -305,9 +334,11 @@ export class GameScene extends Phaser.Scene {
     if (enemy.stompable !== false && this.isStomping(enemy)) {
       this.fx.burst(enemy.x, enemy.y, 14, 0xff5e4d);
       enemy.squash();
-      this.player.body.reset(this.player.x, this.player.y - Math.max(0, this.player.body.bottom - enemy.body.top) - 1);
+      // Ajustamos Y sin llamar a body.reset() para conservar la velocidad horizontal del salto
+      const overlapY = Math.max(0, this.player.body.bottom - enemy.body.top);
+      this.player.y -= overlapY + 1;
       this.player.bounce();
-      this.player.invulnerableUntil = Math.max(this.player.invulnerableUntil, this.time.now + 120);
+      this.player.invulnerableUntil = Math.max(this.player.invulnerableUntil, this.time.now + 140);
       this.sfx.play('stomp');
       haptics.play('stomp');
       if (!this.fx.reduced) this.cameras.main.shake(90, 0.0045);
@@ -318,7 +349,6 @@ export class GameScene extends Phaser.Scene {
 
   killPlayer(cause) {
     if (this.player.isDead || this.state.finished || this.state.dialogOpen || this.state.leaving) return;
-    // Tras reaparecer hay unos instantes de gracia (menos para las caidas al vacio).
     if (cause !== 'fall' && this.player.isInvulnerable(this.time.now)) return;
     runState.deaths += 1;
     this.fx.burst(this.player.x, this.player.y, 24, 0xff5e4d);
@@ -334,15 +364,15 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  // Al reaparecer se limpian los ataques en curso para no morir al instante.
   resetHazards() {
-    const { crates, projectiles, droppers, fallers, shooters } = this.world;
+    const { crates, projectiles, droppers, fallers, shooters, puzzle } = this.world;
     crates.getChildren().forEach((crate) => crate.body.reset(crate.home.x, crate.home.y));
     projectiles.clear(true, true);
     droppers.getChildren().forEach((block) => block.resetNow());
     this.world.traps.getChildren().forEach((trap) => trap.resetNow());
     fallers.getChildren().forEach((platform) => platform.resetNow());
     shooters.forEach((shooter) => shooter.resetCooldown());
+    puzzle.update(this.player, crates.getChildren());
   }
 
   reachDog() {
