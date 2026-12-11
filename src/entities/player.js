@@ -73,7 +73,6 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.lastGroundedAt = -Infinity;
       this.jumpBufferedAt = -Infinity;
       this.wasGrounded = false;
-      this.squash(0.82, 1.2);
       this.emit('jumped');
     }
 
@@ -91,20 +90,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   }
 
   onLand() {
-    this.squash(1.22, 0.8);
     this.emit('landed');
-  }
-
-  squash(scaleX, scaleY) {
-    this.scene.tweens.killTweensOf(this);
-    this.setScale(scaleX, scaleY);
-    this.scene.tweens.add({
-      targets: this,
-      scaleX: 1,
-      scaleY: 1,
-      duration: 130,
-      ease: 'Quad.easeOut',
-    });
   }
 
   applyVisuals(moveX, grounded) {
@@ -126,7 +112,6 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   bounce() {
     this.setVelocityY(physics.stompBounce);
     this.lastGroundedAt = -Infinity;
-    this.squash(0.85, 1.18);
   }
 
   isInvulnerable(time) {
@@ -148,7 +133,6 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.body.enable = true;
     this.body.reset(x, y);
     this.body.setGravityY(0);
-    this.setScale(1, 1);
     this.setVisible(true);
     this.setTexture('nachoIdle');
     this.isDead = false;
