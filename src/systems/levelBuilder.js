@@ -1,6 +1,7 @@
 import { tileSize, tileIds, customDecor } from '../config/constants.js';
 
 const emptyTile = -1;
+const groundedDecor = new Set(['f', 'p']);
 
 // Caracter del mapa -> entidad. Ver la leyenda en levelOne.js.
 const spawnChars = {
@@ -75,7 +76,9 @@ export function parseLevel(levelData) {
       } else if (customDecor[cell]) {
         decor.push({ ...center, texture: customDecor[cell] });
       } else if (tileIds.decor[cell] !== undefined) {
-        decor.push({ ...center, frame: tileIds.decor[cell], isCloud: cell === 'k' });
+        const support = cellAt(x, y + 1);
+        const footGap = groundedDecor.has(cell) && (support === '#' || support === '=') ? 1 : 0;
+        decor.push({ ...center, frame: tileIds.decor[cell], isCloud: cell === 'k', footGap });
       }
     }
     terrain.push(terrainRow);
@@ -154,6 +157,7 @@ export function buildDecor(scene, decor) {
     const image = item.texture
       ? scene.add.image(item.x, item.y, item.texture).setDepth(-2)
       : scene.add.image(item.x, item.y, 'tiles', item.frame).setDepth(-2);
+    if (item.footGap) image.setDisplayOrigin(image.displayOriginX, image.displayOriginY - item.footGap);
     if (item.isCloud) image.setAlpha(0.35).setDepth(-3);
   });
 }
