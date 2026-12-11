@@ -23,8 +23,13 @@ export function createAnimations(scene) {
 
   anims.create({
     key: 'nachoWalk',
-    frames: [{ key: 'nachoWalkA' }, { key: 'nachoWalkB' }],
-    frameRate: 8,
+    frames: [
+      { key: 'nachoWalkA' },
+      { key: 'nachoWalkPassing' },
+      { key: 'nachoWalkB' },
+      { key: 'nachoWalkPassing' },
+    ],
+    frameRate: 12,
     repeat: -1,
   });
   anims.create({

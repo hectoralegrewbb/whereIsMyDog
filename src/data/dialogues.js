@@ -11,7 +11,6 @@ export const names = {
   narrator: 'Narrador',
 };
 
-const n = (text) => ({ who: names.hero, text });
 const d = (text) => ({ who: names.dog, text });
 const v = (text) => ({ who: names.narrator, text });
 
@@ -27,13 +26,13 @@ export const levelIntros = {
   ],
   cloacas: [
     v('Las cloacas. Olor a historia, a humedad y a decisiones que alguien tomó mal.'),
-    n('La tubería baja hacia la estación. Voy a seguirla.'),
+    v('La tubería baja hacia la estación. Nacho siguió por ahí.'),
   ],
-  estacion: [v('La estación está clausurada. El último tren salió antes que el sentido común.'), n('Hay un registro de pasajeros. Uno figura como prioritario. Chorizo, ¿sos vos?')],
-  mercado: [v('El mercado de lo incautado. Hoy hay oferta de almohadones y cero explicaciones.'), n('¡Es su marca de comida!')],
-  archivo: [v('El archivo municipal. Si querés perder un documento, este es el lugar.'), n('Informe del espía: ...es el rey. Falta el resto de la frase.')],
-  central: [v('La central de servicios. Dos circuitos y ningún electricista a la vista.'), n('Están preparando una audiencia. Tengo que llegar.')],
-  patio: [v('El patio del protocolo. Ensayan reverencias hasta para abrir una puerta.'), n('¡Ese ladrido lo conozco!')],
+  estacion: [v('La estación está clausurada. El último tren salió antes que el sentido común.'), v('En el registro de pasajeros había uno marcado como prioritario. Nacho se quedó mirando ese renglón.')],
+  mercado: [v('El mercado de lo incautado. Hoy hay oferta de almohadones y cero explicaciones.'), v('Entre las cosas incautadas estaba la marca de comida de Chorizo.')],
+  archivo: [v('El archivo municipal. Si querés perder un documento, este es el lugar.'), v('El informe del espía decía "es el rey". El resto de la frase había desaparecido.')],
+  central: [v('La central de servicios. Dos circuitos y ningún electricista a la vista.'), v('Estaban preparando una audiencia. Nacho apuró el paso.')],
+  patio: [v('El patio del protocolo. Ensayan reverencias hasta para abrir una puerta.'), v('Nacho reconoció el ladrido que venía del otro lado.')],
   fortaleza: [
     v('La fortaleza del Rey del Mundo. Torres, cañones y un buzón de sugerencias sin abrir.'),
     v('Se escucha un ladrido a lo lejos. Está contento. Eso es lo que más preocupa.'),
@@ -43,16 +42,13 @@ export const levelIntros = {
 // Se abre al usar la salida de cada nivel
 export const levelOutros = {
   barrio: [
-    v('La puerta del rellano daba a la obra. Alguien había barrido las huellas. Qué manía de trabajar.'),
-    n('Por acá se fueron, seguro.'),
+    v('La puerta de la vereda daba a la obra. Alguien había barrido las huellas. Qué manía de trabajar.'),
   ],
   obra: [
     v('Nacho abrió la puerta de servicio y bajó. Todo olía raro. Y todo era raro.'),
-    n('Chorizo, aguantá. Ya voy.'),
   ],
   cloacas: [
     v('La cerradura cedió con un suspiro de resignación. Del otro lado había una estación abandonada y un registro de pasajeros.'),
-    n('Eso tiene pinta de otra pista.'),
     v('Y de mala decoración. Pasá.'),
   ],
 };
@@ -63,7 +59,6 @@ export const npcDialogues = {
       return [
         v('Nacho levantó la alfombra con muchísima esperanza.'),
         v('Debajo había polvo, una moneda de dos pesos y un cuarto de fideo. Ningún perro.'),
-        n('Un cuarto de fideo. Al menos alguien cenó.'),
       ];
     }
     if (visits === 1) {
@@ -75,53 +70,44 @@ export const npcDialogues = {
   puerta: ({ rugChecked }) => [
     rugChecked
       ? v('Nacho abrió la puerta con un cuarto de fideo pegado en la mano.')
-      : n('¡Chorizo! Te traje la comida. ¿Dónde te metiste?'),
-    n('¡Huellas! Van para el puesto de hongos. Chorizo, allá voy.'),
+      : v('Nacho se asomó con la comida de Chorizo. El plato iba a tener que esperar.'),
+    v('Un rastro de huellas iba hacia el puesto de hongos. Nacho salió a seguirlo.'),
   ],
 
   // --- El barrio ---
   hongo: [
-    n('Buenas. ¿Vio un chorizo suelto?'),
-    { who: 'Don Hongo', text: 'Chorizo no. Pero tengo hongos de todos los tamaños. Frescos, duros y medio babosos.' },
-    n('No, mi perro. Se llama Chorizo.'),
-    { who: 'Don Hongo', text: 'Ah, el perro. Pasó anoche con un grupo de tipos con pasamontañas. Iba contento, el muy ingenuo.' },
+    { who: 'Don Hongo', text: 'Tengo hongos frescos, duros y medio babosos. ¿Buscás al perro? Pasó anoche con unos tipos de pasamontañas. Iba contento, el muy ingenuo.' },
     { who: 'Don Hongo', text: 'No te lo vendo, pero te lo regalo: el cartel de más adelante sabe más de lo que dice.' },
   ],
   cartel: [
     { who: 'Cartel', text: 'PROHIBIDO PISAR EL CÉSPED. Y otras cosas. Preguntale a tu mamá.' },
     { who: 'Cartel', text: 'Estoy en el cruce porque a los carteles nos ponen donde la gente se pierde. Soy muy necesario y muy ignorado.' },
     { who: 'Cartel', text: 'Dato: anoche pasó una fila de tipos con pasamontañas cantando en voz baja. Me hicieron pis. No sé si fueron ellos o un perro.' },
-    n('Es un perro de opiniones fuertes.'),
     v('Nacho anotó lo del pasamontañas. Después lo olvidó. Típico.'),
   ],
   calavera: [
     { who: 'Gladys', text: 'Hola, bombón. Me muero por conocerte. Bueno, ya me morí, pero igual.' },
     { who: 'Gladys', text: 'Estoy esperando el 60. Hace cuarenta años. Pasó una vez, pero iba lleno.' },
-    n('Busco a mi perro.'),
-    { who: 'Gladys', text: 'Yo busco algo duro hace décadas y solo me quedaron los huesos.' },
+    { who: 'Gladys', text: 'Con esa cara, seguro andás buscando al perro. Yo busco algo duro hace décadas y solo me quedaron los huesos.' },
     { who: 'Gladys', text: 'Desde la parada vi un grupo de tipos raros marchando. Uno llevaba algo que ladraba, tapado con una manta.' },
   ],
   arbol: [
     { who: 'Eduardo', text: 'Tengo muchas ramas y ningún pájaro se quiere quedar a dormir.' },
     { who: 'Eduardo', text: 'Tu perro me regó sin permiso. Dijo que era un homenaje a la naturaleza.' },
-    n('Perdón por Chorizo. Es muy espontáneo.'),
     { who: 'Eduardo', text: 'Desde acá arriba veo todo el barrio. Lo cruzaron en una silla, tapado con una manta. Y se fueron por la obra.' },
-    n('¿Una manta?'),
-    { who: 'Eduardo', text: 'Capaz lo soñé. Hace años que no duermo. Pero la escalera de incendios de allá te lleva a la obra, eso sí es real.' },
+    { who: 'Eduardo', text: 'Capaz lo soñé. Hace años que no duermo. Pero la puerta al final de la vereda da a la obra, eso sí es real.' },
   ],
   hamburguesa: [
     { who: 'Doña Doble', text: 'Soy una doble con queso. Doble. Con queso. Ya sé, no hace falta que me mires así.' },
-    { who: 'Doña Doble', text: 'Atiendo al pie de la escalera de incendios porque ahí pasa todo el mundo. Y los que no pasan, se caen.' },
+    { who: 'Doña Doble', text: 'Atiendo al lado de la puerta de la obra. Con el polvo de ese lugar, nadie nota cuando se me quema algo.' },
     { who: 'Doña Doble', text: 'Una patrulla vino a decomisar las hamburguesas. Dicen que el Rey no tolera las hamburguesas.' },
-    n('¿Qué rey?'),
-    { who: 'Doña Doble', text: 'No sé. Dicen que vive en una casa. Muy ceremonioso, el muchacho. Seguí por arriba, nene.' },
+    { who: 'Doña Doble', text: 'Dicen que ese rey vive en una casa. Muy ceremonioso, el muchacho. Seguí por la puerta, nene.' },
   ],
 
   // --- La obra ---
   capataz: [
     { who: 'Marta', text: 'Casco puesto, chaleco puesto, ganas de vivir: ninguna. Soy la capataz.' },
     { who: 'Marta', text: 'Atiendo en la entrada de la obra porque nadie entra sin firmarme el libro. Ni el perro, y eso que lo intentó.' },
-    n('¿Vio a un perro?'),
     { who: 'Marta', text: 'Pasó con una comitiva. Cargaban una silla y gritaban "paso, prioritario". Tuvieron que subir por el montacargas, el de atrás.' },
     { who: 'Marta', text: 'Ojo con las cargas del cielo. Se caen solas. Cosas de la gravedad, que también tiene sus días.' },
   ],
@@ -129,7 +115,6 @@ export const npcDialogues = {
     { who: 'Raúl', text: 'Buuu. Perdón, hace años que no asusto a nadie. Ahora solo atravieso cosas.' },
     { who: 'Raúl', text: 'Me morí en esta obra. Aparezco arriba de todo porque ahí no llega ni el sindicato.' },
     { who: 'Raúl', text: 'Chorizo, ¿no? Qué nombre para un perro. Cada vez que lo dicen en voz alta alguien baja la mirada.' },
-    n('Ya lo sé.'),
     { who: 'Raúl', text: 'Se lo llevaron para abajo, por las cloacas. Dijeron que era la entrada de servicio del palacio.' },
     { who: 'Raúl', text: 'Y ahora que lo pienso, todo está bastante duro por allá. Digo, vigilado.' },
   ],
@@ -138,8 +123,7 @@ export const npcDialogues = {
   bicho: [
     { who: 'Roberto', text: 'Soy un bichito de luz. Bueno, de rosca. Bueno, de oficina.' },
     { who: 'Roberto', text: 'Estoy en la tubería porque es lo único con trabajo estable. Un grupo de reclutas ensayó acá la reverencia. Dicen "Su Majestad" con acento raro.' },
-    n('¿Y qué tiene que ver con mi perro?'),
-    { who: 'Roberto', text: 'No sé. A mí no me cuentan nada, soy un bichito. Pero me dijeron que si algo pesa, se empuja.' },
+    { who: 'Roberto', text: 'Del perro no me contaron nada. A mí me dijeron que si algo pesa, se empuja.' },
   ],
   sapo: [
     { who: 'Sapo', text: 'La llave de la reja está en la repisa. Yo llego de un salto, pero tengo formación en sapo.' },
@@ -148,8 +132,7 @@ export const npcDialogues = {
   // --- La fortaleza ---
   fila: [
     { who: 'Monstruo de la fila', text: 'Estoy esperando para ver al Rey. Llevo tres semanas. Dicen que da audiencia los martes.' },
-    n('¿Qué Rey?'),
-    { who: 'Monstruo de la fila', text: 'El del Mundo. Lo vio el espía en una casa, mirando todo desde un almohadón. Mucho porte.' },
+    { who: 'Monstruo de la fila', text: 'El Rey del Mundo, claro. Lo vio el espía en una casa, mirando todo desde un almohadón. Mucho porte.' },
     { who: 'Monstruo de la fila', text: 'Si querés pasar, tenés que cruzar la fortaleza. Hay cañones, bloques, trampas y una cerradura. Lo normal en una fortaleza.' },
   ],
 };
@@ -208,17 +191,15 @@ export const deathMilestones = {
 
 export const endingLines = ({ rugChecked }) => [
   v('Y ahí estaba. Sentado en un trono de cajas de pizza, con corona de cartón, rodeado de monstruos en posición de firmes.'),
-  n('¡Chorizo!'),
   { who: 'Comandante', text: '¡Silencio, plebeyo! Estás ante Su Majestad, el Rey del Mundo.' },
-  n('Es mi perro.'),
-  { who: 'Espía', text: 'Mentira. Yo lo escuché con estos oídos que no tengo: "Chorizo es el rey..."' },
-  n('...de la casa. Es el rey de la casa. Lo dije por la comida y los almohadones.'),
+  { who: 'Espía', text: '¡Lo escuché con estos oídos que no tengo! Decían que Chorizo era el rey...' },
+  v('...de la casa. Tenía almohadón propio y le servían la comida. Al espía se le escapó esa parte.'),
   { who: 'Espía', text: '...Ah.' },
   { who: 'Comandante', text: '¿Escuchaste mal otra vez?' },
   { who: 'Espía', text: 'Capaz. Había mucho viento.' },
   v('Una confusión. Lo normal en esta ciudad, donde sobran monstruos y falta sentido común.'),
   d('Guau. (Traducción: el trono era cómodo, pero la comida es mejor. ¿La trajiste?)'),
-  n('La traje. Estaba en la bolsa desde el principio.'),
+  v('Nacho abrió la bolsa. La comida había estado ahí desde el principio.'),
   v(
     rugChecked
       ? 'Resumen del día: un perro secuestrado, un golpe de estado fallido y un fideo pegado en la mano.'

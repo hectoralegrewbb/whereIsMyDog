@@ -12,6 +12,10 @@ export class BootScene extends Phaser.Scene {
       frameHeight: 16,
       spacing: 1,
     });
+    this.load.spritesheet('backdrops', 'assets/tiles/backdrops.png', {
+      frameWidth: 512,
+      frameHeight: 144,
+    });
   }
 
   create() {

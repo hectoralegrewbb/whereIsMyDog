@@ -21,6 +21,19 @@ import { touchState } from '../systems/touchState.js';
 
 const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
 
+const backdropFrames = {
+  house: 0,
+  barrio: 1,
+  obra: 2,
+  cloacas: 3,
+  estacion: 3,
+  mercado: 1,
+  archivo: 0,
+  central: 2,
+  patio: 4,
+  fortaleza: 4,
+};
+
 export class GameScene extends Phaser.Scene {
   constructor() {
     super('game');
@@ -79,44 +92,18 @@ export class GameScene extends Phaser.Scene {
   }
 
   createParallax() {
-    const cam = this.cameras.main;
-    // Compensamos worldZoom para que el TileSprite cubra exactamente el viewport real
-    const viewW = Math.ceil(cam.width / worldZoom) + 32;
-    const viewH = Math.ceil(cam.height / worldZoom) + 32;
-    const offsetX = (cam.width - viewW) / 2;
-    const offsetY = (cam.height - viewH) / 2;
-
+    const camera = this.cameras.main;
+    const width = Math.ceil(camera.width / worldZoom);
+    const height = Math.ceil(camera.height / worldZoom);
     this.bgFar = this.add
-      .tileSprite(offsetX, offsetY + 8, viewW, viewH, 'tiles', tileIds.decor.k)
-      .setOrigin(0)
+      .tileSprite(camera.width / 2, camera.height / 2, width, height, 'backdrops', backdropFrames[this.levelId] ?? 1)
       .setScrollFactor(0)
-      .setAlpha(0.22)
-      .setDepth(-12)
-      .setTint(0xaaaaaa);
-
-    this.bgMid = this.add
-      .tileSprite(offsetX, offsetY + 24, viewW, viewH, 'tiles', tileIds.decor.T)
-      .setOrigin(0)
-      .setScrollFactor(0)
-      .setAlpha(0.38)
-      .setDepth(-10)
-      .setTint(0x888888);
-
-    this.bgNear = this.add
-      .tileSprite(offsetX, offsetY + 42, viewW, viewH, 'tiles', tileIds.decor.g)
-      .setOrigin(0)
-      .setScrollFactor(0)
-      .setAlpha(0.55)
-      .setDepth(-8)
-      .setTint(0x666666);
+      .setDepth(-12);
   }
 
   updateParallax() {
-    if (!this.bgFar) return;
-    const scrollX = this.cameras.main.scrollX;
-    this.bgFar.tilePositionX = scrollX * 0.12;
-    this.bgMid.tilePositionX = scrollX * 0.32;
-    this.bgNear.tilePositionX = scrollX * 0.58;
+    if (!this.bgFar || this.fx.reduced) return;
+    this.bgFar.tilePositionX = Math.round(this.cameras.main.scrollX * 0.24);
   }
 
   setupCollisions() {
