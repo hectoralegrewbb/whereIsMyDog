@@ -20,12 +20,12 @@ Referencias: [How to design breathtaking 2D platformer levels](https://www.tadea
 | El barrio | La vereda era larga y había una sola calavera en el suelo. | Dos zonas de pisotón, una zanja de dos tiles, pinchos separados y descansos con NPC y checkpoints. | Ajustar el ritmo con partidas de personas que desconozcan los saltos. |
 | La obra | Los bloques avisaban cuando Nacho ya estaba debajo. La prueba de la mecánica competía con varios obstáculos distintos. | Un bloque aislado, dos caídas separadas por suelo seguro, una torreta y salida por una pasarela escalonada. | Ajustar el tiempo de aviso con pruebas de primeras partidas. |
 | Las cloacas | Había un descenso largo y poca actividad entre la entrada y la llave. | Cámaras a tres alturas, una calavera, un tramo de pinchos y acceso escalonado al estante de la llave. | Ajustar el tamaño de las cámaras según lectura y visibilidad en móvil. |
-| La estación clausurada | Las trampas, la plataforma y la placa aparecen en tramos separados. | Añadir calaveras antes de las trampas y en el tramo posterior a la compuerta. | Convertir la plataforma y la placa en dos salas con rutas y límites reconocibles. |
-| El mercado de lo incautado | Las cajas y placas repiten el mismo tipo de pasillo. | Añadir un encuentro después de la última cerradura. | Darle a la primera placa un espacio de práctica y reservar las dos placas para la combinación. |
-| El archivo municipal | Repite la cadena de placas del mercado y suma una llave. | Añadir un encuentro junto al tramo de la llave. | Hacer que la repisa de la llave y las placas formen una sola secuencia legible. |
-| La central de servicios | Los tres circuitos se parecen demasiado entre sí. | Añadir un encuentro tras el tercer circuito. | Dar alturas distintas a los tres circuitos y acortar el espacio entre ellos. |
-| El patio del protocolo | Las zonas de guardias son decorativas y el tramo final depende de una torreta. | Intercalar una calavera con los pinchudos y habilitar disparos hacia ambos lados. | Separar el salto de plataformas que caen de la prueba final con la torreta. |
-| La fortaleza | Reúne muchos peligros al final, con poca variedad de enemigos en suelo. | Añadir calaveras en tres tramos y aplicar el nuevo comportamiento de bloques y torretas. | Revisar el orden de la llave, los bloques y el rescate mediante una partida corrida. |
+| La estación clausurada | Las trampas, la plataforma y la placa aparecían en tramos separados sin un orden claro. | Andén de práctica, cruce en plataforma móvil y casilla de control con placa. | Medir cuánto se tarda en reconocer el momento de subir al andén. |
+| El mercado de lo incautado | Las cajas y placas repetían el mismo tipo de pasillo. | Dos puestos se conectan a una misma compuerta. La llave se recoge sobre el mostrador del tramo siguiente. | Observar si se entiende que las dos placas actúan juntas. |
+| El archivo municipal | Repetía la cadena de placas del mercado y sumaba una llave. | La llave se busca primero en tres repisas escalonadas. Tras la cerradura, una sola placa controla el último tramo. | Observar si el primer hueso guía hacia las repisas. |
+| La central de servicios | Los tres circuitos se parecían demasiado entre sí. | Circuito en plano, circuito con una caja elevada y circuito inverso que obliga a pasar por encima de la caja. | Medir los reintentos en el desnivel y el circuito inverso. |
+| El patio del protocolo | Los guardias eran decorativos y la secuencia larga de plataformas aparecía sin práctica previa. | Un hueco corto presenta la caída. El siguiente requiere encadenar dos plataformas. La torreta aparece después del checkpoint. | Ajustar los tiempos de salto y las zonas de espera según pruebas en dispositivos reales. |
+| La fortaleza | Mezclaba varios peligros sin separar la búsqueda de la llave del rescate. | Acceso con un bloque, galería de la llave vigilada, cerradura y última defensa antes de Chorizo. | Observar si la última defensa funciona como cierre de la campaña. |
 
 ## Pruebas de aceptación
 
@@ -33,4 +33,6 @@ Referencias: [How to design breathtaking 2D platformer levels](https://www.tadea
 - Comprobar que una calavera puede pisarse al caer sobre ella y sigue siendo peligrosa al tocarla de costado.
 - Comprobar que avanzar sin detenerse bajo el primer bloque provoca un impacto, y que esperar fuera del carril permite pasarlo cuando el bloque sube.
 - Comprobar que una misma torreta avisa, gira y dispara hacia cada lado. Durante el aviso debe conservar la dirección elegida.
-- Verificar checkpoints, puertas y posesión de la llave de Las cloacas. Cargar los seis niveles restantes y comprobar sus entradas, salidas y mecanismos conservados.
+- Verificar checkpoints, puertas y posesión de la llave de Las cloacas.
+- Completar los seis niveles restantes desde sus entradas con teclado y táctil. Confirmar el cruce en la plataforma móvil, las compuertas y sus cajas, las tres llaves de este tramo y el desenlace.
+- En La central, comprobar que los circuitos compartidos requieren ambas placas y que el último se resuelve empujando hacia la izquierda. En El patio, pisar por lo menos dos plataformas que caen antes de llegar a la torreta.
