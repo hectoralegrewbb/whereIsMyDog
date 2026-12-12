@@ -28,11 +28,23 @@ export const levelIntros = {
     v('Las cloacas. Olor a historia, a humedad y a decisiones que alguien tomó mal.'),
     v('La tubería baja hacia la estación. Nacho siguió por ahí.'),
   ],
-  estacion: [v('La estación está clausurada. El último tren salió antes que el sentido común.'), v('En el registro de pasajeros había uno marcado como prioritario. Nacho se quedó mirando ese renglón.')],
-  mercado: [v('El mercado de lo incautado. Hoy hay oferta de almohadones y cero explicaciones.'), v('Entre las cosas incautadas estaba la marca de comida de Chorizo.')],
+  estacion: [
+    v('La estación está clausurada. El último tren salió antes que el sentido común.'),
+    v('Un pasajero figuraba como prioritario. Para seguir su rastro, cruzá el andén, dejá la caja sobre la placa y saltá por encima.'),
+  ],
+  mercado: [
+    v('El mercado de lo incautado. Hoy hay oferta de almohadones y cero explicaciones.'),
+    v('La comida de Chorizo estaba entre los decomisos. Dos cajas sobre dos placas abrían el paso al mostrador.'),
+  ],
   archivo: [v('El archivo municipal. Si querés perder un documento, este es el lugar.'), v('El informe del espía decía "es el rey". El resto de la frase había desaparecido.')],
-  central: [v('La central de servicios. Dos circuitos y ningún electricista a la vista.'), v('Estaban preparando una audiencia. Nacho apuró el paso.')],
-  patio: [v('El patio del protocolo. Ensayan reverencias hasta para abrir una puerta.'), v('Nacho reconoció el ladrido que venía del otro lado.')],
+  central: [
+    v('La central de servicios. Tres circuitos y ningún electricista a la vista.'),
+    v('La última caja quedó del otro lado de su placa. Para empujarla hacia atrás, Nacho tendría que pasar por encima.'),
+  ],
+  patio: [
+    v('El patio del protocolo. Ensayan reverencias hasta para abrir una puerta.'),
+    v('Cuando una plataforma tiemble, seguí saltando. El ladrido que reconoció Nacho venía del otro lado.'),
+  ],
   fortaleza: [
     v('La fortaleza del Rey del Mundo. Torres, cañones y un buzón de sugerencias sin abrir.'),
     v('Se escucha un ladrido a lo lejos. Está contento. Eso es lo que más preocupa.'),
