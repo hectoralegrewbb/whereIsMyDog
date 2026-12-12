@@ -1,6 +1,6 @@
 import { dangerTint, hazards, tileIds } from '../config/constants.js';
 
-// Torreta que dispara hacia un costado cada tanto. mode 'straight' = recto, 'lob' = en arco.
+// La torreta apunta antes de disparar. mode 'straight' = recto, 'lob' = en arco.
 // Solo dispara si el jugador esta cerca, para no gastar recursos fuera de pantalla.
 export class Shooter extends Phaser.GameObjects.Sprite {
   constructor(scene, x, y, direction, mode, projectiles) {
@@ -14,14 +14,30 @@ export class Shooter extends Phaser.GameObjects.Sprite {
     this.mode = mode;
     this.projectiles = projectiles;
     this.cooldown = Phaser.Math.Between(400, 1400);
+    this.warning = false;
   }
 
   update(player, delta) {
-    this.cooldown -= delta;
-    if (this.cooldown > 0) return;
-    this.cooldown = hazards.shooterIntervalMs;
-    if (Math.abs(player.x - this.x) > hazards.shooterRange) return;
-    this.fire();
+    this.cooldown = Math.max(0, this.cooldown - delta);
+    if (this.cooldown > 0 || player.isDead) return;
+
+    if (this.warning) {
+      this.warning = false;
+      this.setTint(dangerTint);
+      this.cooldown = hazards.shooterIntervalMs;
+      this.fire();
+      return;
+    }
+
+    const dx = player.x - this.x;
+    const verticalRange = this.mode === 'lob' ? 64 : 24;
+    if (Math.abs(dx) > hazards.shooterRange || Math.abs(player.y - this.y) > verticalRange) return;
+
+    if (dx !== 0) this.direction = Math.sign(dx);
+    this.setFlipX(this.direction > 0);
+    this.setTint(0xffe6a6);
+    this.warning = true;
+    this.cooldown = hazards.shooterWarnMs;
   }
 
   fire() {
@@ -41,6 +57,8 @@ export class Shooter extends Phaser.GameObjects.Sprite {
 
   // Tras la muerte de Nacho no dispara de inmediato.
   resetCooldown() {
+    this.warning = false;
+    this.setTint(dangerTint);
     this.cooldown = hazards.shooterIntervalMs;
   }
 }

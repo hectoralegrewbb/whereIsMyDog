@@ -22,7 +22,7 @@ export const levelIntros = {
   ],
   obra: [
     v('La obra. Un lugar donde todo está a medio hacer, incluidos los obreros.'),
-    v('Ojo con lo que cuelga arriba. Y con lo que está abajo. Y con lo del medio. Básicamente, ojo.'),
+    v('Cuando la línea roja se enciende, el bloque está por caer. Esperá el golpe al costado y cruzá cuando el bloque haya subido.'),
   ],
   cloacas: [
     v('Las cloacas. Olor a historia, a humedad y a decisiones que alguien tomó mal.'),
@@ -108,8 +108,8 @@ export const npcDialogues = {
   capataz: [
     { who: 'Marta', text: 'Casco puesto, chaleco puesto, ganas de vivir: ninguna. Soy la capataz.' },
     { who: 'Marta', text: 'Atiendo en la entrada de la obra porque nadie entra sin firmarme el libro. Ni el perro, y eso que lo intentó.' },
-    { who: 'Marta', text: 'Pasó con una comitiva. Cargaban una silla y gritaban "paso, prioritario". Tuvieron que subir por el montacargas, el de atrás.' },
-    { who: 'Marta', text: 'Ojo con las cargas del cielo. Se caen solas. Cosas de la gravedad, que también tiene sus días.' },
+    { who: 'Marta', text: 'Pasó con una comitiva. Cargaban una silla y gritaban "paso, prioritario". Subieron por la pasarela del fondo.' },
+    { who: 'Marta', text: 'Los bloques avisan antes de caer. Si la marca roja se enciende, esperá fuera de la línea.' },
   ],
   fantasma: [
     { who: 'Raúl', text: 'Buuu. Perdón, hace años que no asusto a nadie. Ahora solo atravieso cosas.' },
