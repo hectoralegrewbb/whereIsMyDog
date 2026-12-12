@@ -44,7 +44,7 @@ export class Dropper extends Phaser.Physics.Arcade.Sprite {
   }
 
   isDeadly() {
-    return this.state !== 'idle';
+    return this.state === 'falling' || this.state === 'resting' || this.state === 'rising';
   }
 
   update(player) {
@@ -55,8 +55,8 @@ export class Dropper extends Phaser.Physics.Arcade.Sprite {
   }
 
   watch(player) {
-    const isUnder = Math.abs(player.x - this.x) <= hazards.dropperTriggerX && player.y > this.y;
-    if (isUnder && !player.isDead) this.warn();
+    const inRange = Math.abs(player.x - this.home.x) <= hazards.dropperTriggerX;
+    if (inRange && player.y > this.homeY && player.y <= this.landY && !player.isDead) this.warn();
   }
 
   warn() {
@@ -64,9 +64,9 @@ export class Dropper extends Phaser.Physics.Arcade.Sprite {
     this.scene.tweens.add({
       targets: this,
       x: this.x + 1,
-      duration: 40,
+      duration: hazards.dropperWarnMs / 8,
       yoyo: true,
-      repeat: Math.floor(hazards.dropperWarnMs / 80),
+      repeat: 3,
       onComplete: () => this.state === 'warning' && this.drop(),
     });
   }
@@ -79,7 +79,7 @@ export class Dropper extends Phaser.Physics.Arcade.Sprite {
   land() {
     this.state = 'resting';
     this.body.setVelocityY(0);
-    this.scene.cameras.main.shake(90, 0.004);
+    if (!this.scene.fx?.reduced) this.scene.cameras.main.shake(90, 0.004);
     const epoch = this.epoch;
     this.scene.time.delayedCall(hazards.dropperRestMs, () => {
       if (epoch !== this.epoch) return;
